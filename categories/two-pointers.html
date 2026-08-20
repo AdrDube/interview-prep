@@ -1,0 +1,1035 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Two Pointers — Interview Prep</title>
+<link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="brand">interview<span>.prep</span></div>
+  <div class="topnav-links">
+    <a href="../index.html">Roadmap</a>
+    <button class="theme-toggle" data-theme-toggle></button>
+  </div>
+</nav>
+
+<main class="page">
+  <div class="page-hero">
+    <div class="eyebrow">Category 02 · Two Pointers</div>
+    <h1>Two Pointers</h1>
+    <p>
+      Where Arrays &amp; Hashing buys speed with O(n) space, this category buys it with
+      <em>order</em>. Two indices moving under an invariant collapse an O(n²) search into one
+      linear sweep at O(1) extra space. The eight patterns below differ in one thing only:
+      <b>what tells you which pointer to move</b> — symmetry, a sorted sum, the weaker wall,
+      a running maximum, a speed difference, a kept-prefix boundary, or a second sequence.
+    </p>
+  </div>
+
+  <!-- ============ PATTERN 1 ============ -->
+  <section class="pattern" id="converging-ends">
+    <div class="pattern-header">
+      <div class="eyebrow">Pattern 1 of 8</div>
+      <h2>Converging Pointers</h2>
+      <p class="definition">
+        Start at both ends and walk inward, letting a symmetry condition decide which side
+        moves — replacing a reversed or filtered copy of the input with O(1) extra space.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Variants</h3>
+
+      <div class="variant">
+        <h4>Mirror comparison</h4>
+        <p class="when">
+          Reach for this when the answer depends on <b>s[i] versus s[n-1-i]</b> — a palindrome
+          check, an in-place reversal, any "does the front agree with the back?" question.
+        </p>
+        <div class="examples"><span>Valid Palindrome</span><span>Reverse String</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Skip-while-converging</h4>
+        <p class="when">
+          Reach for this when <b>some positions are irrelevant</b> (punctuation, spaces, already-
+          matched characters). Skipping in the loop filters the input without allocating a
+          filtered copy.
+        </p>
+        <div class="examples"><span>Valid Palindrome</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>One-mismatch fork</h4>
+        <p class="when">
+          Reach for this when the problem allows <b>at most one deletion or edit</b> — on the
+          first mismatch, branch into two ordinary palindrome checks (skip left, skip right) and
+          accept if either survives. Still O(n): the fork happens at most once.
+        </p>
+        <div class="examples"><span>Valid Palindrome II</span></div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Interactive walkthrough — Valid Palindrome</h3>
+      <div id="viz-converging-ends"></div>
+      <p class="note">Sample input <code>"Ab, ba"</code> — watch the comma and the space get skipped without ever being copied out.</p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Complexity</h3>
+      <div class="complexity-grid">
+        <div class="complexity-card">
+          <div class="label">Filter then compare to its reverse</div>
+          <div class="value">O(n) time · O(n) space</div>
+        </div>
+        <div class="complexity-card optimized">
+          <div class="label">Converging pointers</div>
+          <div class="value">O(n) time · O(1) space</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Pythonic idiom</h3>
+      <pre><code>def is_palindrome(s: str) -&gt; bool:
+    l, r = 0, len(s) - 1
+    while l &lt; r:
+        if not s[l].isalnum():
+            l += 1
+        elif not s[r].isalnum():
+            r -= 1
+        elif s[l].lower() != s[r].lower():
+            return False
+        else:
+            l, r = l + 1, r - 1
+    return True
+
+# When O(n) space is acceptable, say so out loud and write the one-liner:
+def is_palindrome_short(s: str) -&gt; bool:
+    clean = [c.lower() for c in s if c.isalnum()]
+    return clean == clean[::-1]</code></pre>
+      <div class="idiom-callout">
+        <b>Pythonic refinement:</b> <code>l, r = l + 1, r - 1</code> moves both pointers in one
+        statement, and the <code>if/elif</code> chain keeps exactly one mutation per iteration —
+        the shape that makes two-pointer loops easy to prove terminate. Naming the space
+        trade-off between the two versions is what an interviewer is listening for.
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Problems</h3>
+      <table class="problems">
+        <thead><tr><th>Problem</th><th>Difficulty</th><th>Variant</th><th>Links</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Valid Palindrome</td>
+            <td><span class="tag easy">Easy</span></td>
+            <td class="variant-tag">mirror comparison + skip</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/valid-palindrome/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/valid-palindrome" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Valid Palindrome II</td>
+            <td><span class="tag easy">Easy</span></td>
+            <td class="variant-tag">one-mismatch fork</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/valid-palindrome-ii/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/valid-palindrome-ii" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Reverse String</td>
+            <td><span class="tag easy">Easy</span></td>
+            <td class="variant-tag">mirror swap, in place</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/reverse-string/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/reverse-string" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pattern-section">
+      <label><input type="checkbox" data-progress-id="two-pointers-0" /> Mark reviewed</label>
+    </div>
+  </section>
+
+  <!-- ============ PATTERN 2 ============ -->
+  <section class="pattern" id="sorted-pair-sum">
+    <div class="pattern-header">
+      <div class="eyebrow">Pattern 2 of 8</div>
+      <h2>Sorted Pair Sum</h2>
+      <p class="definition">
+        On sorted input, the sum of the outermost pair tells you which pointer to move — and
+        each move eliminates an entire row or column of the n² pair matrix, not one pair.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Variants</h3>
+
+      <div class="variant">
+        <h4>Exact target on sorted input</h4>
+        <p class="when">
+          Reach for this when the input is <b>already sorted</b> and the interviewer wants O(1)
+          space — the hash-map Two Sum answer is O(n) space and leaves the sortedness unused.
+        </p>
+        <div class="examples"><span>Two Sum II</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Sort first, then converge</h4>
+        <p class="when">
+          Reach for this when the answer is made of <b>values, not original indices</b> — sorting
+          is free at O(n log n) if the rest of the algorithm already costs that or more. If the
+          answer must report original indices, sorting destroys them: use a hash map instead.
+        </p>
+        <div class="examples"><span>3Sum</span><span>4Sum</span></div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Interactive walkthrough — Two Sum II</h3>
+      <div id="viz-sorted-pair-sum"></div>
+      <p class="note">Every greyed-out cell is a pair the move just eliminated — that is why this is O(n) and not O(n²).</p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Complexity</h3>
+      <div class="complexity-grid">
+        <div class="complexity-card">
+          <div class="label">Hash map (works unsorted, keeps indices)</div>
+          <div class="value">O(n) time · O(n) space</div>
+        </div>
+        <div class="complexity-card optimized">
+          <div class="label">Converging pointers (sorted input)</div>
+          <div class="value">O(n) time · O(1) space</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Pythonic idiom</h3>
+      <pre><code>def two_sum_sorted(numbers: list[int], target: int) -&gt; list[int]:
+    l, r = 0, len(numbers) - 1
+    while l &lt; r:
+        if (total := numbers[l] + numbers[r]) == target:
+            return [l + 1, r + 1]   # this problem is 1-indexed
+        if total &lt; target:
+            l += 1
+        else:
+            r -= 1
+    return []</code></pre>
+      <div class="idiom-callout">
+        <b>Pythonic refinement:</b> the walrus operator computes <code>total</code> once inside
+        the <code>if</code> and keeps it in scope for the two comparisons that follow — no
+        recomputing <code>numbers[l] + numbers[r]</code> three times, no separate assignment line
+        above the branch.
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Problems</h3>
+      <table class="problems">
+        <thead><tr><th>Problem</th><th>Difficulty</th><th>Variant</th><th>Links</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Two Sum II - Input Array Is Sorted</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">exact target, sorted</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/two-sum-ii-input-array-is-sorted" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Two Sum</td>
+            <td><span class="tag easy">Easy</span></td>
+            <td class="variant-tag">contrast — indices matter, so hash map</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/two-sum/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/two-sum" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pattern-section">
+      <label><input type="checkbox" data-progress-id="two-pointers-1" /> Mark reviewed</label>
+    </div>
+  </section>
+
+  <!-- ============ PATTERN 3 ============ -->
+  <section class="pattern" id="ksum-reduction">
+    <div class="pattern-header">
+      <div class="eyebrow">Pattern 3 of 8</div>
+      <h2>k-Sum Reduction</h2>
+      <p class="definition">
+        Sort, pin k−2 indices with ordinary loops, and let a converging pair solve the last two
+        in O(n) — dropping one power of n off brute force. Duplicate suppression, not the
+        pointer logic, is what actually goes wrong under pressure.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Variants</h3>
+
+      <div class="variant">
+        <h4>Fix one anchor (3Sum)</h4>
+        <p class="when">
+          Reach for this when you need <b>three values summing to a target</b> — for each anchor
+          <code>nums[i]</code>, the rest is Pattern 2 on the suffix with target <code>-nums[i]</code>.
+        </p>
+        <div class="examples"><span>3Sum</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Fix two anchors, or recurse (4Sum / kSum)</h4>
+        <p class="when">
+          Reach for this when <b>k &gt; 3</b>: nest one more loop, or write <code>k_sum</code>
+          recursively so it peels an index per level and bottoms out at the two-pointer base
+          case. Cost is O(n<sup>k−1</sup>).
+        </p>
+        <div class="examples"><span>4Sum</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Duplicate suppression</h4>
+        <p class="when">
+          Reach for this whenever the output must be <b>unique tuples</b>: skip an anchor equal
+          to its predecessor, and after recording a hit advance past runs of equal values. This
+          is why sorting earns its keep — duplicates end up adjacent, so a comparison replaces
+          a set of tuples.
+        </p>
+        <div class="examples"><span>3Sum</span><span>4Sum</span></div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Interactive walkthrough — 3Sum</h3>
+      <div id="viz-ksum-reduction"></div>
+      <p class="note">Step 6 is the duplicate-anchor skip: the second <code>-1</code> is struck through rather than re-solved.</p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Complexity</h3>
+      <div class="complexity-grid">
+        <div class="complexity-card">
+          <div class="label">Three nested loops</div>
+          <div class="value">O(n³) time · O(1) space</div>
+        </div>
+        <div class="complexity-card optimized">
+          <div class="label">Sort + anchor + two pointers</div>
+          <div class="value">O(n²) time · O(1) space beyond the sort</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Pythonic idiom</h3>
+      <pre><code>def three_sum(nums: list[int]) -&gt; list[list[int]]:
+    nums.sort()
+    res = []
+    for i, a in enumerate(nums[:-2]):
+        if i and a == nums[i - 1]:
+            continue                      # duplicate anchor
+        l, r = i + 1, len(nums) - 1
+        while l &lt; r:
+            total = a + nums[l] + nums[r]
+            if total &lt; 0:
+                l += 1
+            elif total &gt; 0:
+                r -= 1
+            else:
+                res.append([a, nums[l], nums[r]])
+                l += 1
+                while l &lt; r and nums[l] == nums[l - 1]:
+                    l += 1                # duplicate second element
+    return res</code></pre>
+      <div class="idiom-callout">
+        <b>Pythonic refinement:</b> <code>if i and a == nums[i - 1]</code> — a truthy <code>i</code>
+        doubles as the "not the first element" guard, so no <code>i &gt; 0 and</code>. Pairing that
+        with <code>enumerate</code> gives you the index and the value together, which is what makes
+        the duplicate check read as one thought instead of two.
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Problems</h3>
+      <table class="problems">
+        <thead><tr><th>Problem</th><th>Difficulty</th><th>Variant</th><th>Links</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>3Sum</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">one anchor + dedup</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/3sum/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/3sum" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>4Sum</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">two anchors / kSum recursion</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/4sum/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/4sum" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pattern-section">
+      <label><input type="checkbox" data-progress-id="two-pointers-2" /> Mark reviewed</label>
+    </div>
+  </section>
+
+  <!-- ============ PATTERN 4 ============ -->
+  <section class="pattern" id="greedy-shrink">
+    <div class="pattern-header">
+      <div class="eyebrow">Pattern 4 of 8</div>
+      <h2>Greedy Shrink on the Limiting Side</h2>
+      <p class="definition">
+        When a pair's value is capped by the <em>weaker</em> of its two ends and the width can
+        only shrink, moving the weaker end is provably safe — no optimum can be skipped.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Variants</h3>
+
+      <div class="variant">
+        <h4>Width × limiting height</h4>
+        <p class="when">
+          Reach for this when the objective is <b>min(a, b) × distance</b> — area between walls,
+          the widest valid span, anything where one end binds the value and distance decays.
+        </p>
+        <div class="examples"><span>Container With Most Water</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>The exchange argument (say this out loud)</h4>
+        <p class="when">
+          Reach for this when you have to <b>justify the greedy move</b>: keeping the shorter wall
+          and moving the taller one shrinks the width while the height stays capped by that same
+          shorter wall — strictly worse. So every pair worth checking survives moving the shorter
+          side, and one linear sweep suffices.
+        </p>
+        <div class="examples"><span>Container With Most Water</span><span>Trapping Rain Water</span></div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Interactive walkthrough — Container With Most Water</h3>
+      <div id="viz-greedy-shrink"></div>
+      <p class="note">The shaded blocks are the water the current pair holds; heights <code>[1,8,6,2,5,4]</code>, best area 16.</p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Complexity</h3>
+      <div class="complexity-grid">
+        <div class="complexity-card">
+          <div class="label">Every pair</div>
+          <div class="value">O(n²) time · O(1) space</div>
+        </div>
+        <div class="complexity-card optimized">
+          <div class="label">Shrink the limiting side</div>
+          <div class="value">O(n) time · O(1) space</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Pythonic idiom</h3>
+      <pre><code>def max_area(height: list[int]) -&gt; int:
+    l, r, best = 0, len(height) - 1, 0
+    while l &lt; r:
+        best = max(best, min(height[l], height[r]) * (r - l))
+        if height[l] &lt; height[r]:
+            l += 1
+        else:
+            r -= 1
+    return best</code></pre>
+      <div class="idiom-callout">
+        <b>Pythonic refinement:</b> <code>best = max(best, ...)</code> folds compare-and-assign
+        into a single expression, so the loop body is one measurement line and one movement
+        line — the two things the pattern is actually made of.
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Problems</h3>
+      <table class="problems">
+        <thead><tr><th>Problem</th><th>Difficulty</th><th>Variant</th><th>Links</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Container With Most Water</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">width × limiting height</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/container-with-most-water/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/container-with-most-water" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pattern-section">
+      <label><input type="checkbox" data-progress-id="two-pointers-3" /> Mark reviewed</label>
+    </div>
+  </section>
+
+  <!-- ============ PATTERN 5 ============ -->
+  <section class="pattern" id="boundary-maxima">
+    <div class="pattern-header">
+      <div class="eyebrow">Pattern 5 of 8</div>
+      <h2>Running Boundary Maxima</h2>
+      <p class="definition">
+        Each position's answer depends on the tallest wall to its left and to its right. Carrying
+        <code>left_max</code> and <code>right_max</code> as two integers while converging replaces
+        the two precomputed prefix/suffix arrays.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Variants</h3>
+
+      <div class="variant">
+        <h4>Prefix/suffix max arrays</h4>
+        <p class="when">
+          Reach for this <b>first, to derive the answer</b>: water above column i is
+          <code>min(prefix_max[i], suffix_max[i]) - height[i]</code>. Easy to explain, easy to get
+          right, O(n) space.
+        </p>
+        <div class="examples"><span>Trapping Rain Water</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Two pointers with running maxima</h4>
+        <p class="when">
+          Reach for this to <b>compress that to O(1) space</b>: move whichever side has the
+          smaller max, because on that side the smaller max is already the binding constraint —
+          whatever is on the far side can only be taller.
+        </p>
+        <div class="examples"><span>Trapping Rain Water</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Monotonic stack</h4>
+        <p class="when">
+          Reach for this when the question shifts to <b>"fill basin by basin"</b> rather than
+          column by column — the same problem solved layer-wise. Covered in the Stack category.
+        </p>
+        <div class="examples"><span>Trapping Rain Water</span></div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Interactive walkthrough — Trapping Rain Water</h3>
+      <div id="viz-boundary-maxima"></div>
+      <p class="note">Heights <code>[4,2,0,3,2,5]</code>; each shaded block is the water committed at that column the moment its side became the binding constraint. Total 9.</p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Complexity</h3>
+      <div class="complexity-grid">
+        <div class="complexity-card">
+          <div class="label">Prefix + suffix max arrays</div>
+          <div class="value">O(n) time · O(n) space</div>
+        </div>
+        <div class="complexity-card optimized">
+          <div class="label">Two pointers, running maxima</div>
+          <div class="value">O(n) time · O(1) space</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Pythonic idiom</h3>
+      <pre><code>def trap(height: list[int]) -&gt; int:
+    if not height:
+        return 0
+    l, r = 0, len(height) - 1
+    left_max, right_max, total = height[l], height[r], 0
+    while l &lt; r:
+        if left_max &lt; right_max:
+            l += 1
+            left_max = max(left_max, height[l])
+            total += left_max - height[l]
+        else:
+            r -= 1
+            right_max = max(right_max, height[r])
+            total += right_max - height[r]
+    return total</code></pre>
+      <div class="idiom-callout">
+        <b>Pythonic refinement:</b> the whole space win is that <code>left_max</code> and
+        <code>right_max</code> are plain <code>int</code>s instead of two lists — and because the
+        max is updated <em>before</em> the subtraction, <code>left_max - height[l]</code> can never
+        go negative, so no <code>max(0, ...)</code> guard is needed.
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Problems</h3>
+      <table class="problems">
+        <thead><tr><th>Problem</th><th>Difficulty</th><th>Variant</th><th>Links</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Trapping Rain Water</td>
+            <td><span class="tag hard">Hard</span></td>
+            <td class="variant-tag">running maxima (O(1) space)</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/trapping-rain-water/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/trapping-rain-water" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pattern-section">
+      <label><input type="checkbox" data-progress-id="two-pointers-4" /> Mark reviewed</label>
+    </div>
+  </section>
+
+  <!-- ============ PATTERN 6 ============ -->
+  <section class="pattern" id="fast-slow">
+    <div class="pattern-header">
+      <div class="eyebrow">Pattern 6 of 8</div>
+      <h2>Fast &amp; Slow Pointers (Floyd)</h2>
+      <p class="definition">
+        Two pointers over the <em>same</em> sequence at different speeds. The gap between them
+        changes by a fixed amount each turn, which turns "is there a cycle?" and "where is the
+        midpoint?" into O(1)-space questions.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Variants</h3>
+
+      <div class="variant">
+        <h4>Cycle detection</h4>
+        <p class="when">
+          Reach for this when the structure may <b>loop forever</b> — a linked list with a cycle,
+          or any "repeatedly apply f(x)" sequence over a finite state space. Once both are inside
+          the cycle the gap closes by one per turn, so a meeting is guaranteed.
+        </p>
+        <div class="examples"><span>Linked List Cycle</span><span>Happy Number</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Cycle entrance (Floyd phase 2)</h4>
+        <p class="when">
+          Reach for this when you need <b>where</b> the cycle starts, not just whether one exists:
+          after the meeting, reset one pointer to the head and advance both one step at a time —
+          they meet at the entrance. Find the Duplicate Number is this in disguise, with
+          <code>next(i) = nums[i]</code>.
+        </p>
+        <div class="examples"><span>Find the Duplicate Number</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Positional landmark by speed ratio</h4>
+        <p class="when">
+          Reach for this to locate a position <b>relative to an unknown length</b> in one pass —
+          fast at 2× lands slow on the middle; a fixed k-step head start lands slow on the
+          k-th-from-last.
+        </p>
+        <div class="examples"><span>Middle of the Linked List</span></div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Interactive walkthrough — Linked List Cycle</h3>
+      <div id="viz-fast-slow"></div>
+      <p class="note">Six nodes with the tail linked back to node 2 — the trace calls a real <code>next()</code>, so the cycle is genuinely traversed, not faked.</p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Complexity</h3>
+      <div class="complexity-grid">
+        <div class="complexity-card">
+          <div class="label">Hash set of visited nodes</div>
+          <div class="value">O(n) time · O(n) space</div>
+        </div>
+        <div class="complexity-card optimized">
+          <div class="label">Floyd's fast &amp; slow</div>
+          <div class="value">O(n) time · O(1) space</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Pythonic idiom</h3>
+      <pre><code>def has_cycle(head: ListNode | None) -&gt; bool:
+    slow = fast = head
+    while fast and fast.next:
+        slow, fast = slow.next, fast.next.next
+        if slow is fast:
+            return True
+    return False
+
+def find_duplicate(nums: list[int]) -&gt; int:
+    slow = fast = 0
+    while True:                      # phase 1 — find the meeting point
+        slow, fast = nums[slow], nums[nums[fast]]
+        if slow == fast:
+            break
+    slow2 = 0
+    while slow != slow2:             # phase 2 — walk to the entrance
+        slow, slow2 = nums[slow], nums[slow2]
+    return slow</code></pre>
+      <div class="idiom-callout">
+        <b>Pythonic refinement:</b> <code>slow = fast = head</code> plus the tuple assignment
+        <code>slow, fast = slow.next, fast.next.next</code> advances both without a temp variable,
+        and <code>is</code> compares object identity — the correct test for "the same node",
+        where <code>==</code> would ask about values.
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Problems</h3>
+      <table class="problems">
+        <thead><tr><th>Problem</th><th>Difficulty</th><th>Variant</th><th>Links</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Linked List Cycle</td>
+            <td><span class="tag easy">Easy</span></td>
+            <td class="variant-tag">cycle detection</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/linked-list-cycle/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/linked-list-cycle" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Middle of the Linked List</td>
+            <td><span class="tag easy">Easy</span></td>
+            <td class="variant-tag">speed-ratio landmark</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/middle-of-the-linked-list/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/middle-of-the-linked-list" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Happy Number</td>
+            <td><span class="tag easy">Easy</span></td>
+            <td class="variant-tag">cycle detection on f(x)</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/happy-number/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/happy-number" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Find the Duplicate Number</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">cycle entrance (phase 2)</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/find-the-duplicate-number/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/find-the-duplicate-number" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pattern-section">
+      <label><input type="checkbox" data-progress-id="two-pointers-5" /> Mark reviewed</label>
+    </div>
+  </section>
+
+  <!-- ============ PATTERN 7 ============ -->
+  <section class="pattern" id="read-write">
+    <div class="pattern-header">
+      <div class="eyebrow">Pattern 7 of 8</div>
+      <h2>Read / Write Compaction In Place</h2>
+      <p class="definition">
+        Both pointers move the same direction: <code>read</code> visits every element,
+        <code>write</code> marks the end of the kept prefix. The whole pattern is one invariant —
+        <b>nums[0:write] is already the finished answer</b>.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Variants</h3>
+
+      <div class="variant">
+        <h4>Filter / compaction</h4>
+        <p class="when">
+          Reach for this when you must <b>remove elements in place</b> and return the new length —
+          keep on a predicate, and everything past <code>write</code> is scrap.
+        </p>
+        <div class="examples"><span>Move Zeroes</span><span>Remove Element</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Dedup on sorted input</h4>
+        <p class="when">
+          Reach for this when duplicates are <b>adjacent because the input is sorted</b> — compare
+          the read value against <code>nums[write - 1]</code> rather than against a set.
+        </p>
+        <div class="examples"><span>Remove Duplicates from Sorted Array</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Three-way partition (Dutch national flag)</h4>
+        <p class="when">
+          Reach for this when there are <b>three buckets, not two</b>: one write pointer at each
+          end plus a scanner in the middle, sorting in a single pass without counting.
+        </p>
+        <div class="examples"><span>Sort Colors</span></div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Interactive walkthrough — Move Zeroes</h3>
+      <div id="viz-read-write"></div>
+      <p class="note"><code>w</code> is the write pointer, <code>r</code> the read pointer — note how <code>w</code> stalls on every zero, which is exactly what opens the gap the swap closes.</p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Complexity</h3>
+      <div class="complexity-grid">
+        <div class="complexity-card">
+          <div class="label">Build a new filtered list</div>
+          <div class="value">O(n) time · O(n) space</div>
+        </div>
+        <div class="complexity-card optimized">
+          <div class="label">Read/write in place</div>
+          <div class="value">O(n) time · O(1) space</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Pythonic idiom</h3>
+      <pre><code>def move_zeroes(nums: list[int]) -&gt; None:
+    write = 0
+    for read, val in enumerate(nums):
+        if val:
+            nums[write], nums[read] = nums[read], nums[write]
+            write += 1
+
+def remove_duplicates(nums: list[int]) -&gt; int:
+    write = 1
+    for read in range(1, len(nums)):
+        if nums[read] != nums[write - 1]:
+            nums[write] = nums[read]
+            write += 1
+    return write</code></pre>
+      <div class="idiom-callout">
+        <b>Pythonic refinement:</b> <code>if val:</code> leans on zero's falsiness instead of
+        <code>if val != 0</code>, and the tuple swap needs no temp. Worth saying the caveat out
+        loud: that falsiness shortcut is only honest when "0 means discard" — for
+        <code>Remove Element</code> you compare against the given value explicitly.
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Problems</h3>
+      <table class="problems">
+        <thead><tr><th>Problem</th><th>Difficulty</th><th>Variant</th><th>Links</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Move Zeroes</td>
+            <td><span class="tag easy">Easy</span></td>
+            <td class="variant-tag">filter / compaction</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/move-zeroes/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/move-zeroes" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Remove Element</td>
+            <td><span class="tag easy">Easy</span></td>
+            <td class="variant-tag">filter / compaction</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/remove-element/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/remove-element" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Remove Duplicates from Sorted Array</td>
+            <td><span class="tag easy">Easy</span></td>
+            <td class="variant-tag">dedup on sorted input</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/remove-duplicates-from-sorted-array/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/remove-duplicates-from-sorted-array" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Sort Colors</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">three-way partition</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/sort-colors/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/sort-colors" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pattern-section">
+      <label><input type="checkbox" data-progress-id="two-pointers-6" /> Mark reviewed</label>
+    </div>
+  </section>
+
+  <!-- ============ PATTERN 8 ============ -->
+  <section class="pattern" id="two-sequences">
+    <div class="pattern-header">
+      <div class="eyebrow">Pattern 8 of 8</div>
+      <h2>One Pointer per Sequence</h2>
+      <p class="definition">
+        Two independent cursors over two inputs, each advancing on its own condition — merging,
+        matching, or comparing without materializing a combined structure.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Variants</h3>
+
+      <div class="variant">
+        <h4>Merge two sorted runs</h4>
+        <p class="when">
+          Reach for this when both inputs are sorted and the output must be too. If the
+          destination <b>is one of the inputs</b>, fill from the back — the tail is free space, so
+          nothing unread is ever overwritten.
+        </p>
+        <div class="examples"><span>Merge Sorted Array</span><span>Merge Strings Alternately</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Subsequence matching</h4>
+        <p class="when">
+          Reach for this when you're asking <b>"does s appear inside t in order?"</b> — advance the
+          needle pointer only on a match, the haystack pointer always. Greedy earliest-match is
+          optimal here.
+        </p>
+        <div class="examples"><span>Is Subsequence</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Reverse scan with pending skips</h4>
+        <p class="when">
+          Reach for this when a later character <b>cancels earlier ones</b> (backspaces). Scanning
+          right-to-left makes the skip count decidable on the spot, which forward scanning can't
+          do without a stack.
+        </p>
+        <div class="examples"><span>Backspace String Compare</span></div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Interactive walkthrough — Merge Sorted Array</h3>
+      <div id="viz-two-sequences"></div>
+      <p class="note">Dashed cells are the free tail of <code>nums1</code>; <code>k</code> fills from the right so the write pointer never catches <code>i</code>.</p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Complexity</h3>
+      <div class="complexity-grid">
+        <div class="complexity-card">
+          <div class="label">Concatenate then sort</div>
+          <div class="value">O((m+n) log(m+n)) time · O(m+n) space</div>
+        </div>
+        <div class="complexity-card optimized">
+          <div class="label">Backwards two-pointer merge</div>
+          <div class="value">O(m+n) time · O(1) space</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Pythonic idiom</h3>
+      <pre><code>def merge(nums1: list[int], m: int, nums2: list[int], n: int) -&gt; None:
+    i, j = m - 1, n - 1
+    for k in reversed(range(m + n)):
+        if j &lt; 0:
+            break                    # nums2 exhausted; nums1's head is already in place
+        if i &gt;= 0 and nums1[i] &gt; nums2[j]:
+            nums1[k] = nums1[i]
+            i -= 1
+        else:
+            nums1[k] = nums2[j]
+            j -= 1
+
+def is_subsequence(s: str, t: str) -&gt; bool:
+    it = iter(t)
+    return all(c in it for c in s)</code></pre>
+      <div class="idiom-callout">
+        <b>Pythonic refinement:</b> <code>reversed(range(m + n))</code> says "from the back" far
+        more clearly than <code>range(m + n - 1, -1, -1)</code>. And
+        <code>all(c in it for c in s)</code> <em>is</em> the two-pointer scan: because
+        <code>it</code> is a single shared iterator, each <code>in</code> consumes <code>t</code>
+        forward from where the last one stopped — never restarting.
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Problems</h3>
+      <table class="problems">
+        <thead><tr><th>Problem</th><th>Difficulty</th><th>Variant</th><th>Links</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Merge Sorted Array</td>
+            <td><span class="tag easy">Easy</span></td>
+            <td class="variant-tag">merge, filled backwards</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/merge-sorted-array/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/merge-sorted-array" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Merge Strings Alternately</td>
+            <td><span class="tag easy">Easy</span></td>
+            <td class="variant-tag">merge, alternating</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/merge-strings-alternately/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/merge-strings-alternately" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Is Subsequence</td>
+            <td><span class="tag easy">Easy</span></td>
+            <td class="variant-tag">subsequence matching</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/is-subsequence/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/is-subsequence" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Backspace String Compare</td>
+            <td><span class="tag easy">Easy</span></td>
+            <td class="variant-tag">reverse scan with skips</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/backspace-string-compare/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/backspace-string-compare" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pattern-section">
+      <label><input type="checkbox" data-progress-id="two-pointers-7" /> Mark reviewed</label>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">Two Pointers — 8 patterns · Sliding Window is next.</footer>
+
+<script src="../js/common.js"></script>
+<script src="../js/categories/two-pointers.js"></script>
+</body>
+</html>

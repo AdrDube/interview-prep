@@ -1,0 +1,1151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sliding Window — Interview Prep</title>
+<link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="brand">interview<span>.prep</span></div>
+  <div class="topnav-links">
+    <a href="../index.html">Roadmap</a>
+    <button class="theme-toggle" data-theme-toggle></button>
+  </div>
+</nav>
+
+<main class="page">
+  <div class="page-hero">
+    <div class="eyebrow">Category 03 · Sliding Window</div>
+    <h1>Sliding Window</h1>
+    <p>
+      Two Pointers moves two indices toward each other. A sliding window moves both the same
+      way, and keeps state for whatever sits between them — a sum, a counter, a set, a deque.
+      Neither edge ever moves backwards, so every element is added once and removed at most
+      once, and an O(n·k) scan becomes O(n). All eight patterns below answer the same two
+      questions: <b>when does the right edge stop</b>, and <b>what makes the left edge
+      move</b>.
+    </p>
+  </div>
+
+  <!-- ============ PATTERN 1 ============ -->
+  <section class="pattern" id="best-so-far">
+    <div class="pattern-header">
+      <div class="eyebrow">Pattern 1 of 8</div>
+      <h2>Best-So-Far (the degenerate window)</h2>
+      <p class="definition">
+        Keep one running best of everything behind you, and score each new element against it. The
+        left edge jumps instead of crawling.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Variants</h3>
+
+      <div class="variant">
+        <h4>Running minimum / maximum</h4>
+        <p class="when">
+          Reach for this when index <code>i</code> needs only <b>one number summarising everything
+          before it</b> — the cheapest earlier price, the largest earlier value. One variable, no
+          data structure.
+        </p>
+        <div class="examples"><span>Best Time to Buy and Sell Stock</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Discard-the-prefix (Kadane)</h4>
+        <p class="when">
+          Reach for this when a prefix can be <b>thrown away whole</b> once it stops helping. If
+          the running sum goes negative, no later subarray wants it, so restart. Same left-edge
+          jump, triggered by a sum instead of a minimum.
+        </p>
+        <div class="examples"><span>Maximum Subarray</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Complement of a fixed window</h4>
+        <p class="when">
+          Reach for this when you take from <b>both ends</b>. What you take is a prefix plus a
+          suffix, so what you leave is one window. Minimise the window you leave instead of trying
+          every split.
+        </p>
+        <div class="examples"><span>Maximum Points You Can Obtain from Cards</span></div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Interactive walkthrough — Best Time to Buy and Sell Stock</h3>
+      <div id="viz-best-so-far"></div>
+      <p class="note">
+        Sample input <code>[7, 1, 5, 3, 6, 4]</code> — the <code>buy</code> edge jumps to day 1
+        and never moves again. That is why one pass is enough.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Complexity</h3>
+      <div class="complexity-grid">
+        <div class="complexity-card">
+          <div class="label">Every buy/sell pair</div>
+          <div class="value">O(n²) time · O(1) space</div>
+        </div>
+        <div class="complexity-card optimized">
+          <div class="label">One pass, one running minimum</div>
+          <div class="value">O(n) time · O(1) space</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Pythonic idiom</h3>
+      <pre><code>def max_profit(prices: list[int]) -&gt; int:
+    low, best = prices[0], 0
+    for price in prices[1:]:
+        low = min(low, price)
+        best = max(best, price - low)
+    return best
+
+# The same computation as a stream: prefix minima, then pairwise differences.
+from itertools import accumulate
+
+def max_profit_stream(prices: list[int]) -&gt; int:
+    return max((p - lo for p, lo in zip(prices, accumulate(prices, min))), default=0)</code></pre>
+      <div class="idiom-callout">
+        <b>Pythonic refinement:</b> <code>accumulate(prices, min)</code> streams the prefix
+        minima. <code>zip</code> it against <code>prices</code> and every sell day is paired with
+        the cheapest buy day behind it, in one expression. <code>default=0</code> covers a
+        single-day input, so you need no length check. Write the loop in an interview and mention
+        the stream as the tidier version.
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Problems</h3>
+      <table class="problems">
+        <thead><tr><th>Problem</th><th>Difficulty</th><th>Variant</th><th>Links</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Best Time to Buy and Sell Stock</td>
+            <td><span class="tag easy">Easy</span></td>
+            <td class="variant-tag">running minimum</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/best-time-to-buy-and-sell-stock/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/best-time-to-buy-and-sell-stock" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Maximum Subarray</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">discard-the-prefix</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/maximum-subarray/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/maximum-subarray" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Maximum Points You Can Obtain from Cards</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">complement of a fixed window</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/maximum-points-you-can-obtain-from-cards/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/maximum-points-you-can-obtain-from-cards" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pattern-section">
+      <label><input type="checkbox" data-progress-id="sliding-window-0" /> Mark reviewed</label>
+    </div>
+  </section>
+
+  <!-- ============ PATTERN 2 ============ -->
+  <section class="pattern" id="fixed-window">
+    <div class="pattern-header">
+      <div class="eyebrow">Pattern 2 of 8</div>
+      <h2>Fixed-Size Window</h2>
+      <p class="definition">
+        The window stays exactly k wide. Each move adds one element on the right and drops one on
+        the left, so the total is never recomputed.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Variants</h3>
+
+      <div class="variant">
+        <h4>Rolling aggregate</h4>
+        <p class="when">
+          Reach for this when the question covers <b>every k-length subarray</b> and the quantity
+          updates step by step — a sum, an average, a count. Compare <code>sum ≥ k ×
+          threshold</code> instead of dividing, and everything stays in integers.
+        </p>
+        <div class="examples"><span>Number of Sub-arrays of Size K…</span><span>Maximum Average Subarray I</span><span>Maximum Number of Vowels…</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Window as a multiset</h4>
+        <p class="when">
+          Reach for this when the test is <b>membership or distinctness within k positions</b>,
+          not an aggregate. The window becomes a set or counter, and dropping from the left is
+          what makes "within k" exact.
+        </p>
+        <div class="examples"><span>Contains Duplicate II</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Aggregate plus a validity guard</h4>
+        <p class="when">
+          Reach for this when a fixed window must <b>also pass a test</b> — maximise a sum, but
+          only over windows whose elements are all distinct. Keep both the sum and the counter,
+          and skip scoring while the test fails.
+        </p>
+        <div class="examples"><span>Maximum Sum of Distinct Subarrays With Length K</span></div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Interactive walkthrough — Number of Sub-arrays of Size K and Average ≥ Threshold</h3>
+      <div id="viz-fixed-window"></div>
+      <p class="note">
+        Sample input <code>arr = [5, 1, 3, 4, 2]</code>, <code>k = 3</code>, <code>threshold =
+        3</code> — the window fills once, then every step is one <code>+</code> and one
+        <code>−</code>.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Complexity</h3>
+      <div class="complexity-grid">
+        <div class="complexity-card">
+          <div class="label">Re-sum each of the n−k+1 windows</div>
+          <div class="value">O(n·k) time · O(1) space</div>
+        </div>
+        <div class="complexity-card optimized">
+          <div class="label">Rolling aggregate</div>
+          <div class="value">O(n) time · O(1) space</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Pythonic idiom</h3>
+      <pre><code>def num_of_subarrays(arr: list[int], k: int, threshold: int) -&gt; int:
+    need = k * threshold              # integer compare, no float division
+    window = sum(arr[:k])
+    count = int(window &gt;= need)
+    for r in range(k, len(arr)):
+        window += arr[r] - arr[r - k]
+        count += window &gt;= need
+    return count</code></pre>
+      <div class="idiom-callout">
+        <b>Pythonic refinement:</b> <code>count += window &gt;= need</code> works because
+        <code>bool</code> is a subclass of <code>int</code> — the comparison is the increment, so
+        no <code>if</code> is needed. And when the window must hold its elements rather than just
+        a total, <code>collections.deque(maxlen=k)</code> drops the far end on every
+        <code>append</code>, which removes the <code>arr[r - k]</code> off-by-one.
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Problems</h3>
+      <table class="problems">
+        <thead><tr><th>Problem</th><th>Difficulty</th><th>Variant</th><th>Links</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Number of Sub-arrays of Size K and Average Greater than or Equal to Threshold</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">rolling aggregate</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/number-of-sub-arrays-of-size-k-and-average-greater-than-or-equal-to-threshold/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/number-of-sub-arrays-of-size-k-and-average-greater-than-or-equal-to-threshold" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Maximum Average Subarray I</td>
+            <td><span class="tag easy">Easy</span></td>
+            <td class="variant-tag">rolling aggregate</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/maximum-average-subarray-i/" target="_blank" rel="noopener">LeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Maximum Number of Vowels in a Substring of Given Length</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">rolling aggregate</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/maximum-number-of-vowels-in-a-substring-of-given-length/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/maximum-number-of-vowels-in-a-substring-of-given-length" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Contains Duplicate II</td>
+            <td><span class="tag easy">Easy</span></td>
+            <td class="variant-tag">window as a multiset</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/contains-duplicate-ii/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/contains-duplicate-ii" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Maximum Sum of Distinct Subarrays With Length K</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">aggregate + validity guard</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/maximum-sum-of-distinct-subarrays-with-length-k/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/maximum-sum-of-distinct-subarrays-with-length-k" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pattern-section">
+      <label><input type="checkbox" data-progress-id="sliding-window-1" /> Mark reviewed</label>
+    </div>
+  </section>
+
+  <!-- ============ PATTERN 3 ============ -->
+  <section class="pattern" id="longest-valid">
+    <div class="pattern-header">
+      <div class="eyebrow">Pattern 3 of 8</div>
+      <h2>Longest Valid Window</h2>
+      <p class="definition">
+        Always grow on the right. When the window breaks its rule, shrink from the left until it
+        is legal again, then record the length.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Variants</h3>
+
+      <div class="variant">
+        <h4>Shrink-until-valid with a set</h4>
+        <p class="when">
+          Reach for this when the rule is <b>about the window's contents</b> — all distinct, no
+          repeats. The <code>while</code> loop reads like the problem statement, and each
+          character leaves at most once.
+        </p>
+        <div class="examples"><span>Longest Substring Without Repeating Characters</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Jump the left edge</h4>
+        <p class="when">
+          Reach for this when you can compute <b>where the left edge lands</b> instead of walking
+          it there. Store each character's last index and set <code>l = last[c] + 1</code>. Same
+          O(n), smaller constant, and no inner loop to fumble.
+        </p>
+        <div class="examples"><span>Longest Substring Without Repeating Characters</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>At most k of something</h4>
+        <p class="when">
+          Reach for this when the rule is a <b>cap on a count</b> — at most two distinct fruits,
+          at most k zeros, a product below k. Shrink while the count is over the cap. If the
+          question asks <em>how many</em> subarrays instead of the longest, each valid window
+          ending at <code>r</code> contributes <code>r - l + 1</code> of them.
+        </p>
+        <div class="examples"><span>Fruit Into Baskets</span><span>Subarray Product Less Than K</span></div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Interactive walkthrough — Longest Substring Without Repeating Characters</h3>
+      <div id="viz-longest-valid"></div>
+      <p class="note">
+        Sample input <code>"abcabd"</code> — two repairs, then a clean run to the longest window.
+        The set panel shows the window's contents, not the whole string.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Complexity</h3>
+      <div class="complexity-grid">
+        <div class="complexity-card">
+          <div class="label">Test every substring (incremental set)</div>
+          <div class="value">O(n²) time · O(min(n, Σ)) space</div>
+        </div>
+        <div class="complexity-card optimized">
+          <div class="label">Grow-and-shrink window</div>
+          <div class="value">O(n) time · O(min(n, Σ)) space</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Pythonic idiom</h3>
+      <pre><code>def length_of_longest_substring(s: str) -&gt; int:
+    window, l, best = set(), 0, 0
+    for r, c in enumerate(s):
+        while c in window:
+            window.remove(s[l])
+            l += 1
+        window.add(c)
+        best = max(best, r - l + 1)
+    return best
+
+# Same O(n), no inner loop: remember where each character last appeared.
+def length_of_longest_substring_jump(s: str) -&gt; int:
+    last, l, best = {}, 0, 0
+    for r, c in enumerate(s):
+        if c in last and last[c] &gt;= l:
+            l = last[c] + 1
+        last[c] = r
+        best = max(best, r - l + 1)
+    return best</code></pre>
+      <div class="idiom-callout">
+        <b>Pythonic refinement:</b> <code>for r, c in enumerate(s)</code> gives you the index and
+        the character at once, so <code>r - l + 1</code> never re-indexes into the string. The
+        guard <code>last[c] &gt;= l</code> is the part people drop. Without it, a stale index from
+        before the window pulls <code>l</code> backwards — and the left edge must never move left.
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Problems</h3>
+      <table class="problems">
+        <thead><tr><th>Problem</th><th>Difficulty</th><th>Variant</th><th>Links</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Longest Substring Without Repeating Characters</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">shrink-until-valid / jump</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/longest-substring-without-repeating-characters/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/longest-substring-without-repeating-characters" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Fruit Into Baskets</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">at most k distinct</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/fruit-into-baskets/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/fruit-into-baskets" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Subarray Product Less Than K</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">at most k (counting)</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/subarray-product-less-than-k/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/subarray-product-less-than-k" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Longest Subarray of 1's After Deleting One Element</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">at most one zero</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/longest-subarray-of-1s-after-deleting-one-element/" target="_blank" rel="noopener">LeetCode</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pattern-section">
+      <label><input type="checkbox" data-progress-id="sliding-window-2" /> Mark reviewed</label>
+    </div>
+  </section>
+
+  <!-- ============ PATTERN 4 ============ -->
+  <section class="pattern" id="freq-budget">
+    <div class="pattern-header">
+      <div class="eyebrow">Pattern 4 of 8</div>
+      <h2>Window With a Change Budget</h2>
+      <p class="definition">
+        The window may be imperfect, as long as fixing it costs no more than k. The rule becomes
+        one inequality between the window's size and its most common element.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Variants</h3>
+
+      <div class="variant">
+        <h4>Replacements against the majority</h4>
+        <p class="when">
+          Reach for this when you may <b>overwrite up to k elements</b> to make the window
+          uniform. A window costs <code>length − maxFreq</code>: keep the most common element,
+          replace the rest.
+        </p>
+        <div class="examples"><span>Longest Repeating Character Replacement</span><span>Max Consecutive Ones III</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Per-index cost budget</h4>
+        <p class="when">
+          Reach for this when each position has <b>its own price</b> and the total must stay under
+          a budget. The window's cost is a rolling sum of those prices — pattern 3 with <code>sum
+          ≤ budget</code> as the rule.
+        </p>
+        <div class="examples"><span>Get Equal Substrings Within Budget</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Fill-to-maximum budget</h4>
+        <p class="when">
+          Reach for this when you may <b>raise elements to match the window's largest</b> in k
+          operations. Sort first. The window then costs <code>max × length − windowSum</code> — a
+          rolling sum and one multiplication.
+        </p>
+        <div class="examples"><span>Frequency of the Most Frequent Element</span></div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Interactive walkthrough — Longest Repeating Character Replacement</h3>
+      <div id="viz-freq-budget"></div>
+      <p class="note">
+        Sample input <code>"AABABB"</code>, <code>k = 1</code> — <code>maxFreq</code> is never
+        lowered when the window shrinks, and the answer is still right.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Complexity</h3>
+      <div class="complexity-grid">
+        <div class="complexity-card">
+          <div class="label">Every substring, recounted</div>
+          <div class="value">O(n²·Σ) time · O(Σ) space</div>
+        </div>
+        <div class="complexity-card optimized">
+          <div class="label">Window + incremental maxFreq</div>
+          <div class="value">O(n) time · O(Σ) space</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Pythonic idiom</h3>
+      <pre><code>from collections import Counter
+
+def character_replacement(s: str, k: int) -&gt; int:
+    count, l, max_freq, best = Counter(), 0, 0, 0
+    for r, c in enumerate(s):
+        count[c] += 1
+        max_freq = max(max_freq, count[c])
+        if (r - l + 1) - max_freq &gt; k:
+            count[s[l]] -= 1
+            l += 1
+        best = max(best, r - l + 1)
+    return best</code></pre>
+      <div class="idiom-callout">
+        <b>Pythonic refinement:</b> <code>Counter</code> makes <code>count[c] += 1</code> legal on
+        a missing key. Tracking <code>max_freq</code> as you go avoids a
+        <code>max(count.values())</code> scan inside the loop, which is the difference between
+        O(n) and O(n·Σ). Say the subtle part out loud: <code>max_freq</code> is never lowered. Too
+        high a value can only flatter the window, and any window that truly beats
+        <code>best</code> has to raise it first. Note the <code>if</code> rather than
+        <code>while</code> — the window grows by one per step, so it is never more than one
+        element over budget.
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Problems</h3>
+      <table class="problems">
+        <thead><tr><th>Problem</th><th>Difficulty</th><th>Variant</th><th>Links</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Longest Repeating Character Replacement</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">replacements vs majority</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/longest-repeating-character-replacement/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/longest-repeating-character-replacement" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Max Consecutive Ones III</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">replacements vs majority</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/max-consecutive-ones-iii/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/max-consecutive-ones-iii" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Get Equal Substrings Within Budget</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">per-index cost budget</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/get-equal-substrings-within-budget/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/get-equal-substrings-within-budget" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Frequency of the Most Frequent Element</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">fill-to-maximum budget</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/frequency-of-the-most-frequent-element/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/frequency-of-the-most-frequent-element" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pattern-section">
+      <label><input type="checkbox" data-progress-id="sliding-window-3" /> Mark reviewed</label>
+    </div>
+  </section>
+
+  <!-- ============ PATTERN 5 ============ -->
+  <section class="pattern" id="count-matching">
+    <div class="pattern-header">
+      <div class="eyebrow">Pattern 5 of 8</div>
+      <h2>Fixed Window Count Matching</h2>
+      <p class="definition">
+        Slide a window the exact width of the pattern and ask whether its letter counts match.
+        Anagram detection with no sorting and no recounting.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Variants</h3>
+
+      <div class="variant">
+        <h4>Compare whole counters</h4>
+        <p class="when">
+          Reach for this when clarity matters more than the constant factor. Each slide updates
+          two counts and compares two dicts: <b>O(Σ) per step</b>. For 26 letters that is fine,
+          and it reads like the problem statement.
+        </p>
+        <div class="examples"><span>Permutation in String</span><span>Find All Anagrams in a String</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Agreement counter</h4>
+        <p class="when">
+          Reach for this when you want <b>O(1) per slide</b>. Track how many letters have matching
+          counts. A slide touches two letters, so at most two can flip in or out of agreement.
+          This is what to offer when asked to optimise further.
+        </p>
+        <div class="examples"><span>Permutation in String</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Chunked / multi-word window</h4>
+        <p class="when">
+          Reach for this when the window is built from <b>fixed-length blocks</b>, not single
+          characters — a concatenation of equal-length words. Run one window per starting offset
+          modulo the word length, stepping a whole word at a time.
+        </p>
+        <div class="examples"><span>Substring with Concatenation of All Words</span></div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Interactive walkthrough — Permutation in String</h3>
+      <div id="viz-count-matching"></div>
+      <p class="note">
+        Sample input <code>s1 = "ab"</code>, <code>s2 = "eidba"</code> — the have/need panel shows
+        every letter's count. The agreement line is what makes each slide O(1).
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Complexity</h3>
+      <div class="complexity-grid">
+        <div class="complexity-card">
+          <div class="label">Sort each of the n−k+1 windows</div>
+          <div class="value">O(n·k log k) time · O(k) space</div>
+        </div>
+        <div class="complexity-card optimized">
+          <div class="label">Rolling counts + agreement counter</div>
+          <div class="value">O(n) time · O(Σ) space</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Pythonic idiom</h3>
+      <pre><code>from collections import Counter
+
+def check_inclusion(s1: str, s2: str) -&gt; bool:
+    if len(s1) &gt; len(s2):
+        return False
+    k = len(s1)
+    need, window = Counter(s1), Counter(s2[:k])
+    if window == need:
+        return True
+    for r in range(k, len(s2)):
+        window[s2[r]] += 1
+        left = s2[r - k]
+        window[left] -= 1
+        if window[left] == 0:
+            del window[left]        # a zero entry is NOT the same as an absent key
+        if window == need:
+            return True
+    return False</code></pre>
+      <div class="idiom-callout">
+        <b>Pythonic refinement:</b> <code>Counter</code> equality is plain dict equality, so
+        <code>Counter({"a": 1, "b": 0}) == Counter({"a": 1})</code> is <code>False</code>. The
+        <code>del</code> when a count hits zero is what makes <code>window == need</code> correct,
+        and forgetting it is the usual way this solution fails silently.
+        <code>Counter(s2[:k])</code> builds the first window in one call, with no priming loop.
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Problems</h3>
+      <table class="problems">
+        <thead><tr><th>Problem</th><th>Difficulty</th><th>Variant</th><th>Links</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Permutation in String</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">whole counters / agreement</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/permutation-in-string/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/permutation-in-string" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Find All Anagrams in a String</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">whole counters</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/find-all-anagrams-in-a-string/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/find-all-anagrams-in-a-string" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Substring with Concatenation of All Words</td>
+            <td><span class="tag hard">Hard</span></td>
+            <td class="variant-tag">chunked window</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/substring-with-concatenation-of-all-words/" target="_blank" rel="noopener">LeetCode</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pattern-section">
+      <label><input type="checkbox" data-progress-id="sliding-window-4" /> Mark reviewed</label>
+    </div>
+  </section>
+
+  <!-- ============ PATTERN 6 ============ -->
+  <section class="pattern" id="shrink-minimum">
+    <div class="pattern-header">
+      <div class="eyebrow">Pattern 6 of 8</div>
+      <h2>Smallest Window Over a Threshold</h2>
+      <p class="definition">
+        Pattern 3 in reverse: grow until the window is <em>valid</em>, then shrink <em>while</em>
+        it stays valid, recording the length each time.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Variants</h3>
+
+      <div class="variant">
+        <h4>Shrink while valid</h4>
+        <p class="when">
+          Reach for this when you want a <b>minimum length</b> and the quantity only moves one
+          way. With non-negative values, adding can only raise the sum and removing can only lower
+          it. That is what makes shrinking safe.
+        </p>
+        <div class="examples"><span>Minimum Size Subarray Sum</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Complement reframing</h4>
+        <p class="when">
+          Reach for this when elements are removed from <b>both ends</b>. What you keep is one
+          window, so removing the fewest elements that sum to x becomes finding the longest window
+          that sums to total − x.
+        </p>
+        <div class="examples"><span>Minimum Operations to Reduce X to Zero</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>When monotonicity fails</h4>
+        <p class="when">
+          Know where this breaks. With <b>negative numbers</b>, shrinking can raise the sum, so
+          the argument fails. Fall back to prefix sums plus a monotonic deque — pattern 8 applied
+          to the prefix array instead of the input.
+        </p>
+        <div class="examples"><span>Shortest Subarray with Sum at Least K</span></div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Interactive walkthrough — Minimum Size Subarray Sum</h3>
+      <div id="viz-shrink-minimum"></div>
+      <p class="note">
+        Sample input <code>[2, 3, 1, 2, 4, 3]</code>, <code>target = 7</code> — the shrink loop
+        records a length <em>before</em> each removal, which is how it finds <code>[4, 3]</code>.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Complexity</h3>
+      <div class="complexity-grid">
+        <div class="complexity-card">
+          <div class="label">Every subarray's sum</div>
+          <div class="value">O(n²) time · O(1) space</div>
+        </div>
+        <div class="complexity-card optimized">
+          <div class="label">Grow-then-shrink window</div>
+          <div class="value">O(n) time · O(1) space</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Pythonic idiom</h3>
+      <pre><code>import math
+
+def min_sub_array_len(target: int, nums: list[int]) -&gt; int:
+    l, total, best = 0, 0, math.inf
+    for r, n in enumerate(nums):
+        total += n
+        while total &gt;= target:
+            best = min(best, r - l + 1)
+            total -= nums[l]
+            l += 1
+    return 0 if math.isinf(best) else best</code></pre>
+      <div class="idiom-callout">
+        <b>Pythonic refinement:</b> <code>math.inf</code> as the no-answer-yet sentinel lets
+        <code>min</code> run unguarded, with no <code>if best is None</code> branch, and
+        <code>math.isinf(best)</code> reads better than a magic <code>len(nums) + 1</code>. The
+        <code>while</code> rather than <code>if</code> is the pattern itself: a valid window keeps
+        shrinking while it stays valid.
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Problems</h3>
+      <table class="problems">
+        <thead><tr><th>Problem</th><th>Difficulty</th><th>Variant</th><th>Links</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Minimum Size Subarray Sum</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">shrink while valid</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/minimum-size-subarray-sum/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/minimum-size-subarray-sum" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Minimum Operations to Reduce X to Zero</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">complement reframing</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/minimum-operations-to-reduce-x-to-zero/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/minimum-operations-to-reduce-x-to-zero" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pattern-section">
+      <label><input type="checkbox" data-progress-id="sliding-window-5" /> Mark reviewed</label>
+    </div>
+  </section>
+
+  <!-- ============ PATTERN 7 ============ -->
+  <section class="pattern" id="coverage-counting">
+    <div class="pattern-header">
+      <div class="eyebrow">Pattern 7 of 8</div>
+      <h2>Coverage Counting (have / need)</h2>
+      <p class="definition">
+        The rule is that the window holds at least one of every required item. Track it as a
+        single count of satisfied requirements, so the test is O(1) instead of a dict comparison.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Variants</h3>
+
+      <div class="variant">
+        <h4>have / need with a satisfied count</h4>
+        <p class="when">
+          Reach for this when the window must <b>cover a multiset</b>, duplicates included. Keep
+          <code>need</code> counts, <code>have</code> counts, and one integer for how many keys
+          are fully covered. Surplus copies cost nothing to drop, which is why the shrink loop can
+          run several times in a row.
+        </p>
+        <div class="examples"><span>Minimum Window Substring</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Exactly k via at-most-k</h4>
+        <p class="when">
+          Reach for this when the rule is <b>exactly k distinct</b>. A window cannot shrink to
+          exactly k, so compute <code>atMost(k) − atMost(k−1)</code> with two runs of one helper.
+        </p>
+        <div class="examples"><span>Subarrays with K Different Integers</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Cover the whole universe</h4>
+        <p class="when">
+          Reach for this when you must cover <b>every distinct value in the input</b>. Take the
+          target from <code>len(set(nums))</code> first, then run the same have/need loop and
+          count the complete windows.
+        </p>
+        <div class="examples"><span>Count Complete Subarrays in an Array</span></div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Interactive walkthrough — Minimum Window Substring</h3>
+      <div id="viz-coverage-counting"></div>
+      <p class="note">
+        Sample input <code>s = "ABCBAC"</code>, <code>t = "ABC"</code> — <code>haveCount</code>
+        holds steady while a surplus letter is dropped, and falls only when a letter goes below
+        its requirement.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Complexity</h3>
+      <div class="complexity-grid">
+        <div class="complexity-card">
+          <div class="label">Every substring, coverage re-checked</div>
+          <div class="value">O(n²·Σ) time · O(Σ) space</div>
+        </div>
+        <div class="complexity-card optimized">
+          <div class="label">have/need + satisfied counter</div>
+          <div class="value">O(n + m) time · O(Σ) space</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Pythonic idiom</h3>
+      <pre><code>from collections import Counter
+
+def min_window(s: str, t: str) -&gt; str:
+    if not s or not t:
+        return ""
+    need, missing = Counter(t), len(t)
+    l = lo = hi = 0
+    for r, c in enumerate(s, 1):
+        missing -= need[c] &gt; 0      # only a still-wanted char pays down the debt
+        need[c] -= 1                # counts go negative for surplus
+        if missing:
+            continue
+        while need[s[l]] &lt; 0:       # shed surplus from the left, for free
+            need[s[l]] += 1
+            l += 1
+        if not hi or r - l &lt; hi - lo:
+            lo, hi = l, r
+    return s[lo:hi]</code></pre>
+      <div class="idiom-callout">
+        <b>Pythonic refinement:</b> <code>missing -= need[c] &gt; 0</code> turns "is this
+        character still wanted?" into arithmetic instead of a branch. Letting counts go negative
+        reduces the shrink test to <code>need[s[l]] &lt; 0</code>, meaning surplus and safe to
+        drop. It works because <code>Counter.__missing__</code> returns 0 for an unknown key
+        without inserting it, so <code>need[c]</code> on a character outside <code>t</code> is
+        harmless. <code>enumerate(s, 1)</code> makes <code>r</code> an exclusive right edge, so
+        the answer is a plain <code>s[lo:hi]</code> with no ±1.
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Problems</h3>
+      <table class="problems">
+        <thead><tr><th>Problem</th><th>Difficulty</th><th>Variant</th><th>Links</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Minimum Window Substring</td>
+            <td><span class="tag hard">Hard</span></td>
+            <td class="variant-tag">have/need + satisfied count</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/minimum-window-substring/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/minimum-window-substring" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Subarrays with K Different Integers</td>
+            <td><span class="tag hard">Hard</span></td>
+            <td class="variant-tag">exactly k via at-most-k</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/subarrays-with-k-different-integers/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/subarrays-with-k-different-integers" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Count Complete Subarrays in an Array</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">cover the whole universe</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/count-complete-subarrays-in-an-array/" target="_blank" rel="noopener">LeetCode</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pattern-section">
+      <label><input type="checkbox" data-progress-id="sliding-window-6" /> Mark reviewed</label>
+    </div>
+  </section>
+
+  <!-- ============ PATTERN 8 ============ -->
+  <section class="pattern" id="monotonic-window">
+    <div class="pattern-header">
+      <div class="eyebrow">Pattern 8 of 8</div>
+      <h2>Monotonic Deque Over the Window</h2>
+      <p class="definition">
+        A maximum cannot be subtracted out of a window the way a sum can. So keep a deque of
+        indices whose values stay ordered: the front is the answer, and anything it beats is gone
+        for good.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Variants</h3>
+
+      <div class="variant">
+        <h4>Decreasing deque for the maximum</h4>
+        <p class="when">
+          Reach for this when you need the <b>max (or min) of every window</b>. When a bigger
+          value arrives, every smaller value behind it pops off the back — older and smaller can
+          never win again. The front pops only when it falls out of the window.
+        </p>
+        <div class="examples"><span>Sliding Window Maximum</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Two deques at once</h4>
+        <p class="when">
+          Reach for this when the rule depends on the window's <b>spread</b> — keep a decreasing
+          deque for the max and an increasing one for the min, and shrink while <code>max −
+          min</code> exceeds the limit.
+        </p>
+        <div class="examples"><span>Longest Continuous Subarray With Absolute Diff ≤ Limit</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Deque over prefix sums</h4>
+        <p class="when">
+          Reach for this when <b>negative values break the plain window</b>. Build prefix sums and
+          keep an increasing deque of their indices. That restores the front-is-best-candidate
+          property the raw array lost.
+        </p>
+        <div class="examples"><span>Shortest Subarray with Sum at Least K</span></div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Interactive walkthrough — Sliding Window Maximum</h3>
+      <div id="viz-monotonic-window"></div>
+      <p class="note">
+        Sample input <code>[5, 3, 1, 2, 4]</code>, <code>k = 3</code> — this fires all three
+        moves: a back-pop when a bigger value arrives, a <code>popleft</code> when the front ages
+        out, and a double back-pop at the end. The deque panel shows indices with their values,
+        front first.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Complexity</h3>
+      <div class="complexity-grid">
+        <div class="complexity-card">
+          <div class="label">max() over each window</div>
+          <div class="value">O(n·k) time · O(1) space</div>
+        </div>
+        <div class="complexity-card optimized">
+          <div class="label">Monotonic deque of indices</div>
+          <div class="value">O(n) time · O(k) space</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Pythonic idiom</h3>
+      <pre><code>from collections import deque
+
+def max_sliding_window(nums: list[int], k: int) -&gt; list[int]:
+    dq, out = deque(), []           # dq holds indices; their values decrease
+    for r, n in enumerate(nums):
+        while dq and nums[dq[-1]] &lt; n:
+            dq.pop()                # dominated forever: smaller and older
+        dq.append(r)
+        if dq[0] &lt;= r - k:
+            dq.popleft()            # the front aged out of the window
+        if r &gt;= k - 1:
+            out.append(nums[dq[0]])
+    return out</code></pre>
+      <div class="idiom-callout">
+        <b>Pythonic refinement:</b> <code>collections.deque</code> is the only stdlib container
+        with O(1) <code>pop</code> and <code>popleft</code>. A list makes <code>pop(0)</code> O(k)
+        and quietly turns this back into O(n·k). Storing <b>indices, not values</b> is what
+        reduces the expiry test to <code>dq[0] &lt;= r - k</code> — with values you cannot tell
+        when the front aged out.
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Problems</h3>
+      <table class="problems">
+        <thead><tr><th>Problem</th><th>Difficulty</th><th>Variant</th><th>Links</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Sliding Window Maximum</td>
+            <td><span class="tag hard">Hard</span></td>
+            <td class="variant-tag">decreasing deque</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/sliding-window-maximum/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/sliding-window-maximum" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Longest Continuous Subarray With Absolute Diff Less Than or Equal to Limit</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">two deques at once</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/longest-continuous-subarray-with-absolute-diff-less-than-or-equal-to-limit" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Shortest Subarray with Sum at Least K</td>
+            <td><span class="tag hard">Hard</span></td>
+            <td class="variant-tag">deque over prefix sums</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/shortest-subarray-with-sum-at-least-k/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/shortest-subarray-with-sum-at-least-k" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Sliding Window Median</td>
+            <td><span class="tag hard">Hard</span></td>
+            <td class="variant-tag">two heaps instead of a deque</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/sliding-window-median/" target="_blank" rel="noopener">LeetCode</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pattern-section">
+      <label><input type="checkbox" data-progress-id="sliding-window-7" /> Mark reviewed</label>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">Sliding Window — 8 patterns · Stack is next.</footer>
+
+<script src="../js/common.js"></script>
+<script src="../js/categories/sliding-window.js"></script>
+</body>
+</html>

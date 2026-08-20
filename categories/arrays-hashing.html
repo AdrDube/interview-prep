@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Arrays &amp; Hashing — Interview Prep</title>
+<link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="brand">interview<span>.prep</span></div>
+  <div class="topnav-links">
+    <a href="../index.html">Roadmap</a>
+    <button class="theme-toggle" data-theme-toggle></button>
+  </div>
+</nav>
+
+<main class="page">
+  <div class="page-hero">
+    <div class="eyebrow">Category 01 · Arrays &amp; Hashing</div>
+    <h1>Arrays &amp; Hashing</h1>
+    <p>
+      The category everything else is built on: trading an O(n) or O(n²) scan for O(1)
+      lookup/insert by spending O(n) space on a hash set, hash map, or a bounded array acting
+      as one. Seven recurring patterns, each with its own interactive walkthrough below.
+    </p>
+  </div>
+
+  <!-- ============ PATTERN 1 ============ -->
+  <section class="pattern" id="hashing-lookup">
+    <div class="pattern-header">
+      <div class="eyebrow">Pattern 1 of 7</div>
+      <h2>Hashing for O(1) Lookup</h2>
+      <p class="definition">
+        Trade O(n) space for a hash set/map so "have I seen this before?" or "does its
+        complement exist?" becomes a constant-time check instead of a nested scan.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Variants</h3>
+
+      <div class="variant">
+        <h4>Membership check (seen-set)</h4>
+        <p class="when">
+          Reach for this when the question is just <b>"has this value appeared before?"</b> —
+          no need to remember where.
+        </p>
+        <div class="examples"><span>Contains Duplicate</span><span>Valid Sudoku</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Complement lookup (seen-map)</h4>
+        <p class="when">
+          Reach for this when you need a <b>pair</b> that satisfies a condition (e.g. sums to a
+          target) — store value → index as you scan, and check for the complement before
+          inserting the current value.
+        </p>
+        <div class="examples"><span>Two Sum</span></div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Interactive walkthrough — Contains Duplicate</h3>
+      <div id="viz-hashing-lookup"></div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Complexity</h3>
+      <div class="complexity-grid">
+        <div class="complexity-card">
+          <div class="label">Brute force (nested loop)</div>
+          <div class="value">O(n²) time · O(1) space</div>
+        </div>
+        <div class="complexity-card optimized">
+          <div class="label">Hash set/map</div>
+          <div class="value">O(n) time · O(n) space</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Pythonic idiom</h3>
+      <pre><code>def contains_duplicate(nums: list[int]) -> bool:
+    return len(nums) != len(set(nums))
+
+def two_sum(nums: list[int], target: int) -> list[int]:
+    seen = {}  # value -> index
+    for i, n in enumerate(nums):
+        if (need := target - n) in seen:
+            return [seen[need], i]
+        seen[n] = i</code></pre>
+      <div class="idiom-callout">
+        <b>Pythonic refinement:</b> the walrus operator (<code>:=</code>) lets you compute and
+        test <code>need</code> in the same <code>if</code>, instead of a separate assignment line.
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Problems</h3>
+      <table class="problems">
+        <thead><tr><th>Problem</th><th>Difficulty</th><th>Variant</th><th>Links</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Contains Duplicate</td>
+            <td><span class="tag easy">Easy</span></td>
+            <td class="variant-tag">membership check</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/contains-duplicate/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/contains-duplicate" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Valid Sudoku</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">membership check (per row/col/box)</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/valid-sudoku/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/valid-sudoku" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Two Sum</td>
+            <td><span class="tag easy">Easy</span></td>
+            <td class="variant-tag">complement lookup</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/two-sum/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/two-sum" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pattern-section">
+      <label><input type="checkbox" data-progress-id="arrays-hashing-0" /> Mark reviewed</label>
+    </div>
+  </section>
+
+  <!-- ============ PATTERN 2 ============ -->
+  <section class="pattern" id="freq-counting">
+    <div class="pattern-header">
+      <div class="eyebrow">Pattern 2 of 7</div>
+      <h2>Frequency Counting</h2>
+      <p class="definition">
+        Build a count of "how many of each thing" with a hash map (Python's <code>Counter</code>),
+        then compare, query, or rank on top of it.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Variants</h3>
+
+      <div class="variant">
+        <h4>Equality of two frequency profiles</h4>
+        <p class="when">
+          Reach for this when two sequences are equivalent iff they have the <b>same multiset of
+          elements</b> — build one counter, then increment/decrement across both.
+        </p>
+        <div class="examples"><span>Valid Anagram</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Rank by frequency</h4>
+        <p class="when">
+          Reach for this when you need the <b>k most/least frequent</b> elements — count first,
+          then decide how to select the top k (sorting, a heap, or bucket sort — see Pattern 3).
+        </p>
+        <div class="examples"><span>Top K Frequent Elements</span></div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Interactive walkthrough — Valid Anagram</h3>
+      <div id="viz-freq-counting"></div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Complexity</h3>
+      <div class="complexity-grid">
+        <div class="complexity-card">
+          <div class="label">Sort-and-compare</div>
+          <div class="value">O(n log n) time · O(n) space</div>
+        </div>
+        <div class="complexity-card optimized">
+          <div class="label">Counter comparison</div>
+          <div class="value">O(n) time · O(1) space*</div>
+        </div>
+      </div>
+      <p style="color:var(--text-faint); font-size:0.8rem; margin-top:8px;">*O(1) if the alphabet is fixed-size (e.g. lowercase a-z); O(n) for an arbitrary alphabet.</p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Pythonic idiom</h3>
+      <pre><code>from collections import Counter
+
+def is_anagram(s: str, t: str) -> bool:
+    return Counter(s) == Counter(t)</code></pre>
+      <div class="idiom-callout">
+        <b>Pythonic refinement:</b> <code>Counter</code> objects support direct equality — no
+        need to manually diff two dictionaries.
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Problems</h3>
+      <table class="problems">
+        <thead><tr><th>Problem</th><th>Difficulty</th><th>Variant</th><th>Links</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Valid Anagram</td>
+            <td><span class="tag easy">Easy</span></td>
+            <td class="variant-tag">equality of profiles</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/valid-anagram/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/valid-anagram" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Top K Frequent Elements</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">rank by frequency</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/top-k-frequent-elements/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/top-k-frequent-elements" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pattern-section">
+      <label><input type="checkbox" data-progress-id="arrays-hashing-1" /> Mark reviewed</label>
+    </div>
+  </section>
+
+  <!-- ============ PATTERN 3 ============ -->
+  <section class="pattern" id="bucket-sort">
+    <div class="pattern-header">
+      <div class="eyebrow">Pattern 3 of 7</div>
+      <h2>Bucket Sort</h2>
+      <p class="definition">
+        When you need to rank by a count that's bounded by n (a frequency can never exceed the
+        array length), skip the O(n log n) sort entirely: use the count itself as an array index.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Variants</h3>
+
+      <div class="variant">
+        <h4>Frequency-indexed buckets</h4>
+        <p class="when">
+          Reach for this specifically when you're ranking by <b>frequency</b> (not an arbitrary
+          key) and need better than O(n log n) — frequency is capped at n, so
+          <code>buckets[freq]</code> is a valid, bounded-size array index.
+        </p>
+        <div class="examples"><span>Top K Frequent Elements (O(n))</span></div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Interactive walkthrough — Top K Frequent Elements</h3>
+      <div id="viz-bucket-sort"></div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Complexity</h3>
+      <div class="complexity-grid">
+        <div class="complexity-card">
+          <div class="label">Sort by frequency</div>
+          <div class="value">O(n log n) time · O(n) space</div>
+        </div>
+        <div class="complexity-card">
+          <div class="label">Min-heap of size k</div>
+          <div class="value">O(n log k) time · O(n) space</div>
+        </div>
+        <div class="complexity-card optimized">
+          <div class="label">Bucket sort</div>
+          <div class="value">O(n) time · O(n) space</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Pythonic idiom</h3>
+      <pre><code>from collections import Counter
+
+def top_k_frequent(nums: list[int], k: int) -> list[int]:
+    count = Counter(nums)
+    buckets = [[] for _ in range(len(nums) + 1)]
+    for num, freq in count.items():
+        buckets[freq].append(num)
+
+    result = []
+    for freq in range(len(buckets) - 1, 0, -1):
+        for num in buckets[freq]:
+            result.append(num)
+            if len(result) == k:
+                return result
+    return result</code></pre>
+      <div class="idiom-callout">
+        <b>Pythonic refinement:</b> <code>Counter(nums).most_common(k)</code> gets you the same
+        answer in one line — but it's O(n log n) internally. Bucket sort is the O(n) version of
+        the same idea, worth knowing when asked to beat the built-in.
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Problems</h3>
+      <table class="problems">
+        <thead><tr><th>Problem</th><th>Difficulty</th><th>Variant</th><th>Links</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Top K Frequent Elements</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">frequency-indexed buckets</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/top-k-frequent-elements/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/top-k-frequent-elements" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pattern-section">
+      <label><input type="checkbox" data-progress-id="arrays-hashing-2" /> Mark reviewed</label>
+    </div>
+  </section>
+
+  <!-- ============ PATTERN 4 ============ -->
+  <section class="pattern" id="prefix-suffix">
+    <div class="pattern-header">
+      <div class="eyebrow">Pattern 4 of 7</div>
+      <h2>Prefix / Suffix Products (and Sums)</h2>
+      <p class="definition">
+        When each output depends on "everything to my left" combined with "everything to my
+        right," two linear passes (accumulate forward, then backward) beat recomputing per index.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Variants</h3>
+
+      <div class="variant">
+        <h4>No forbidden operation (e.g. can't use division)</h4>
+        <p class="when">
+          Reach for this when the "obvious" solution (multiply everything, divide out the
+          current element) is explicitly disallowed, or division is unsafe due to zeros.
+        </p>
+        <div class="examples"><span>Product of Array Except Self</span></div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Interactive walkthrough — Product of Array Except Self</h3>
+      <div id="viz-prefix-suffix"></div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Complexity</h3>
+      <div class="complexity-grid">
+        <div class="complexity-card">
+          <div class="label">Divide out current element</div>
+          <div class="value">O(n) time, but division not allowed</div>
+        </div>
+        <div class="complexity-card optimized">
+          <div class="label">Prefix + suffix pass</div>
+          <div class="value">O(n) time · O(1) extra space*</div>
+        </div>
+      </div>
+      <p style="color:var(--text-faint); font-size:0.8rem; margin-top:8px;">*Beyond the output array, which LeetCode doesn't count toward space.</p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Pythonic idiom</h3>
+      <pre><code>def product_except_self(nums: list[int]) -> list[int]:
+    n = len(nums)
+    res = [1] * n
+
+    prefix = 1
+    for i in range(n):
+        res[i] = prefix
+        prefix *= nums[i]
+
+    suffix = 1
+    for i in range(n - 1, -1, -1):
+        res[i] *= suffix
+        suffix *= nums[i]
+
+    return res</code></pre>
+      <div class="idiom-callout">
+        <b>Pythonic refinement:</b> the output array doubles as scratch space for the prefix
+        pass — no separate prefix/suffix arrays needed, just two running scalars.
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Problems</h3>
+      <table class="problems">
+        <thead><tr><th>Problem</th><th>Difficulty</th><th>Variant</th><th>Links</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Product of Array Except Self</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">no division allowed</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/product-of-array-except-self/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/product-of-array-except-self" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pattern-section">
+      <label><input type="checkbox" data-progress-id="arrays-hashing-3" /> Mark reviewed</label>
+    </div>
+  </section>
+
+  <!-- ============ PATTERN 5 ============ -->
+  <section class="pattern" id="grouping-key">
+    <div class="pattern-header">
+      <div class="eyebrow">Pattern 5 of 7</div>
+      <h2>Grouping by Canonical Key</h2>
+      <p class="definition">
+        When "belongs to the same group as" isn't literal equality, compute a canonical form
+        (a key) for each item and let a hash map do the grouping.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Variants</h3>
+
+      <div class="variant">
+        <h4>Sorted-string key</h4>
+        <p class="when">
+          Reach for this when membership in a group means <b>"same letters, any order"</b> — sort
+          the string itself (or count its letters) to get a key that's identical for every anagram.
+        </p>
+        <div class="examples"><span>Group Anagrams</span></div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Interactive walkthrough — Group Anagrams</h3>
+      <div id="viz-grouping-key"></div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Complexity</h3>
+      <div class="complexity-grid">
+        <div class="complexity-card">
+          <div class="label">Compare every pair</div>
+          <div class="value">O(n² · k log k) time</div>
+        </div>
+        <div class="complexity-card optimized">
+          <div class="label">Hash map keyed by sorted string</div>
+          <div class="value">O(n · k log k) time</div>
+        </div>
+      </div>
+      <p style="color:var(--text-faint); font-size:0.8rem; margin-top:8px;">n = number of strings, k = max string length.</p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Pythonic idiom</h3>
+      <pre><code>from collections import defaultdict
+
+def group_anagrams(strs: list[str]) -> list[list[str]]:
+    groups = defaultdict(list)
+    for s in strs:
+        key = "".join(sorted(s))
+        groups[key].append(s)
+    return list(groups.values())</code></pre>
+      <div class="idiom-callout">
+        <b>Pythonic refinement:</b> <code>defaultdict(list)</code> removes the
+        "if key not seen, create empty list first" boilerplate entirely.
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Problems</h3>
+      <table class="problems">
+        <thead><tr><th>Problem</th><th>Difficulty</th><th>Variant</th><th>Links</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Group Anagrams</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">sorted-string key</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/group-anagrams/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/group-anagrams" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pattern-section">
+      <label><input type="checkbox" data-progress-id="arrays-hashing-4" /> Mark reviewed</label>
+    </div>
+  </section>
+
+  <!-- ============ PATTERN 6 ============ -->
+  <section class="pattern" id="streak-detection">
+    <div class="pattern-header">
+      <div class="eyebrow">Pattern 6 of 7</div>
+      <h2>Hash-Set Streak Detection</h2>
+      <p class="definition">
+        Find runs/sequences in unsorted data without sorting: put everything in a set, then only
+        start walking a chain from values that are provably the <em>start</em> of one.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Variants</h3>
+
+      <div class="variant">
+        <h4>"Is this the start of a run?" guard</h4>
+        <p class="when">
+          Reach for this when you'd otherwise sort just to find consecutive runs — checking
+          <code>n - 1 not in set</code> before walking forward guarantees each element is only
+          ever visited by the walk that starts its own streak, keeping the whole thing O(n).
+        </p>
+        <div class="examples"><span>Longest Consecutive Sequence</span></div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Interactive walkthrough — Longest Consecutive Sequence</h3>
+      <div id="viz-streak-detection"></div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Complexity</h3>
+      <div class="complexity-grid">
+        <div class="complexity-card">
+          <div class="label">Sort, then scan for runs</div>
+          <div class="value">O(n log n) time · O(1)-O(n) space</div>
+        </div>
+        <div class="complexity-card optimized">
+          <div class="label">Hash set + start-of-streak guard</div>
+          <div class="value">O(n) time · O(n) space</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Pythonic idiom</h3>
+      <pre><code>def longest_consecutive(nums: list[int]) -> int:
+    num_set = set(nums)
+    longest = 0
+    for n in num_set:
+        if n - 1 not in num_set:
+            length = 1
+            while n + length in num_set:
+                length += 1
+            longest = max(longest, length)
+    return longest</code></pre>
+      <div class="idiom-callout">
+        <b>Pythonic refinement:</b> the whole O(n) guarantee hinges on one guard clause
+        (<code>n - 1 not in num_set</code>) — worth memorizing the shape, not just the code.
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Problems</h3>
+      <table class="problems">
+        <thead><tr><th>Problem</th><th>Difficulty</th><th>Variant</th><th>Links</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Longest Consecutive Sequence</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">start-of-run guard</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/longest-consecutive-sequence/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/longest-consecutive-sequence" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pattern-section">
+      <label><input type="checkbox" data-progress-id="arrays-hashing-5" /> Mark reviewed</label>
+    </div>
+  </section>
+
+  <!-- ============ PATTERN 7 ============ -->
+  <section class="pattern" id="string-encoding">
+    <div class="pattern-header">
+      <div class="eyebrow">Pattern 7 of 7</div>
+      <h2>Custom String Encoding</h2>
+      <p class="definition">
+        To serialize a list of strings into one string (and back) unambiguously, you need a
+        delimiter scheme that can't be confused with the strings' own content.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Variants</h3>
+
+      <div class="variant">
+        <h4>Length-prefixed encoding</h4>
+        <p class="when">
+          Reach for this whenever the content could itself contain your delimiter (so a plain
+          separator like a comma isn't safe) — prefixing each chunk with its length makes the
+          scheme unambiguous regardless of what characters the strings contain.
+        </p>
+        <div class="examples"><span>Encode and Decode Strings</span></div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Interactive walkthrough — Encode and Decode Strings</h3>
+      <div id="viz-string-encoding"></div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Complexity</h3>
+      <div class="complexity-grid">
+        <div class="complexity-card">
+          <div class="label">Naive delimiter (e.g. comma-join)</div>
+          <div class="value">O(n) time, but breaks if content contains the delimiter</div>
+        </div>
+        <div class="complexity-card optimized">
+          <div class="label">Length-prefixed</div>
+          <div class="value">O(n) time · unambiguous for any content</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Pythonic idiom</h3>
+      <pre><code>def encode(strs: list[str]) -> str:
+    return "".join(f"{len(s)}#{s}" for s in strs)
+
+def decode(s: str) -> list[str]:
+    result, i = [], 0
+    while i < len(s):
+        j = s.index("#", i)
+        length = int(s[i:j])
+        result.append(s[j + 1 : j + 1 + length])
+        i = j + 1 + length
+    return result</code></pre>
+      <div class="idiom-callout">
+        <b>Pythonic refinement:</b> a generator expression inside <code>"".join(...)</code>
+        builds the whole encoded string in one pass, with no intermediate list of pieces.
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Problems</h3>
+      <table class="problems">
+        <thead><tr><th>Problem</th><th>Difficulty</th><th>Variant</th><th>Links</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Encode and Decode Strings</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">length-prefixed encoding</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/encode-and-decode-strings/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/encode-and-decode-strings" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pattern-section">
+      <label><input type="checkbox" data-progress-id="arrays-hashing-6" /> Mark reviewed</label>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">Arrays &amp; Hashing — 7 patterns · Two Pointers is next.</footer>
+
+<script src="../js/common.js"></script>
+<script src="../js/categories/arrays-hashing.js"></script>
+</body>
+</html>

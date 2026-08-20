@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Interview Prep — Pattern Roadmap</title>
+<link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="brand">interview<span>.prep</span></div>
+  <div class="topnav-links">
+    <a href="index.html" class="active">Roadmap</a>
+    <button class="theme-toggle" data-theme-toggle></button>
+  </div>
+</nav>
+
+<main class="page">
+  <div class="page-hero">
+    <div class="eyebrow">Pattern roadmap</div>
+    <h1>Technical interview refresher</h1>
+    <p>
+      Ordered the way <a href="https://neetcode.io" target="_blank" rel="noopener">NeetCode</a>'s
+      roadmap teaches it, structured the way <em>Elements of Programming Interviews</em> organizes
+      it: pattern first, problems second. Each pattern explains its variants, gives you an
+      interactive step-through, the pythonic idiom, and the curated LeetCode set that drills it.
+      Built for revision, not first-time learning.
+    </p>
+  </div>
+
+  <div class="roadmap" id="roadmap"></div>
+</main>
+
+<footer class="site-footer">Built category-by-category — more of the roadmap goes live over time.</footer>
+
+<script src="js/common.js"></script>
+<script>
+  const CATEGORIES = [
+    { key: "need-to-know", title: "Need to Know", desc: "Comprehensions, defaultdict/Counter/deque/namedtuple, heapq, bisect, itertools, and the gotchas.", href: "categories/need-to-know.html", live: true, patternCount: 10 },
+    { key: "arrays-hashing", title: "Arrays & Hashing", desc: "Hash sets/maps, frequency counting, bucket sort, prefix products.", href: "categories/arrays-hashing.html", live: true, patternCount: 7 },
+    { key: "two-pointers", title: "Two Pointers", desc: "Converging ends, k-sum reduction, greedy shrink, fast/slow, read/write compaction.", href: "categories/two-pointers.html", live: true, patternCount: 8 },
+    { key: "sliding-window", title: "Sliding Window", desc: "Fixed and variable windows, change budgets, count matching, have/need coverage, monotonic deques.", href: "categories/sliding-window.html", live: true, patternCount: 8 },
+    { key: "stack", title: "Stack", desc: "Monotonic stacks, matching/parsing, calculator-style problems.", live: false },
+    { key: "binary-search", title: "Binary Search", desc: "On arrays, on answer space, and rotated/2D variants.", live: false },
+    { key: "linked-list", title: "Linked List", desc: "Reversal, fast/slow pointers, in-place manipulation.", live: false },
+    { key: "trees", title: "Trees", desc: "DFS/BFS traversal, recursion patterns, BST properties.", live: false },
+    { key: "heap", title: "Heap / Priority Queue", desc: "Top-k, merge-k, scheduling problems.", live: false },
+    { key: "backtracking", title: "Backtracking", desc: "Subsets, combinations, permutations, constraint search.", live: false },
+    { key: "tries", title: "Tries", desc: "Prefix trees for word search and autocomplete-style problems.", live: false },
+    { key: "graphs", title: "Graphs", desc: "DFS/BFS on grids and graphs, union-find, topological sort.", live: false },
+    { key: "advanced-graphs", title: "Advanced Graphs", desc: "Dijkstra, Bellman-Ford, MST, and harder graph traversal.", live: false },
+    { key: "dp-1d", title: "1-D Dynamic Programming", desc: "Linear recurrence, memoization vs tabulation.", live: false },
+    { key: "dp-2d", title: "2-D Dynamic Programming", desc: "Grid/string DP, knapsack-style state.", live: false },
+    { key: "greedy", title: "Greedy", desc: "Local-optimal choices with a proof sketch of correctness.", live: false },
+    { key: "intervals", title: "Intervals", desc: "Sorting + sweeping over interval sets.", live: false },
+    { key: "math-geometry", title: "Math & Geometry", desc: "Simulation, number theory, geometric reasoning.", live: false },
+    { key: "bit-manipulation", title: "Bit Manipulation", desc: "Bitmasks, XOR tricks, counting bits.", live: false },
+  ];
+
+  const roadmap = document.getElementById("roadmap");
+
+  CATEGORIES.forEach((cat, i) => {
+    const item = document.createElement(cat.live ? "a" : "div");
+    item.className = `roadmap-item ${cat.live ? "live" : "soon"}`;
+    if (cat.live) item.href = cat.href;
+
+    const index = document.createElement("div");
+    index.className = "roadmap-index";
+    index.textContent = String(i).padStart(2, "0");
+
+    const body = document.createElement("div");
+    body.className = "roadmap-body";
+    body.innerHTML = `<h3>${cat.title}</h3><p>${cat.desc}</p>`;
+
+    const status = document.createElement("div");
+    status.className = "roadmap-status";
+
+    if (cat.live) {
+      const ids = Array.from({ length: cat.patternCount }, (_, n) => `${cat.key}-${n}`);
+      const { done, total } = Progress.countFor(cat.key, ids);
+      status.textContent = done === total && total > 0 ? "Complete" : `${done}/${total} patterns`;
+      if (done === total && total > 0) status.classList.add("done");
+
+      const dots = document.createElement("div");
+      dots.className = "progress-dots";
+      ids.forEach((id) => {
+        const dot = document.createElement("div");
+        dot.className = "progress-dot" + (Progress.isDone(id) ? " on" : "");
+        dots.appendChild(dot);
+      });
+      status.appendChild(dots);
+    } else {
+      status.textContent = "Coming soon";
+    }
+
+    item.appendChild(index);
+    item.appendChild(body);
+    item.appendChild(status);
+    roadmap.appendChild(item);
+  });
+</script>
+</body>
+</html>

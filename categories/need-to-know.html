@@ -1,0 +1,1521 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Need to Know — Interview Prep</title>
+<link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="brand">interview<span>.prep</span></div>
+  <div class="topnav-links">
+    <a href="../index.html">Roadmap</a>
+    <button class="theme-toggle" data-theme-toggle></button>
+  </div>
+</nav>
+
+<main class="page">
+  <div class="page-hero">
+    <div class="eyebrow">Category 00 · Need to Know</div>
+    <h1>Need to Know</h1>
+    <p>
+      The Python layer underneath every other category. Not algorithms — <em>fluency</em>: the
+      comprehension that replaces four lines, the container that turns O(n²) into O(n), the
+      standard-library module you forgot exists, and the handful of semantics that silently
+      produce a wrong answer. Ten topics, each with an interactive walkthrough and the problems
+      where it actually earns its place.
+    </p>
+  </div>
+
+  <!-- ============ PATTERN 1 ============ -->
+  <section class="pattern" id="comprehensions">
+    <div class="pattern-header">
+      <div class="eyebrow">Topic 1 of 10</div>
+      <h2>Comprehensions &amp; Generator Expressions</h2>
+      <p class="definition">
+        Build a collection from an iterable in a single expression — the loop, the filter and the
+        accumulation fused into one line that reads as <em>what</em> you want rather than
+        <em>how</em> to assemble it.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Variants</h3>
+
+      <div class="variant">
+        <h4>List / set / dict comprehension</h4>
+        <p class="when">
+          Reach for this when <b>every element of the output derives from an element of some
+          input</b>. Same three brackets, three containers: <code>[…]</code>, <code>{…}</code>,
+          <code>{k: v …}</code>. The set/dict forms also give you free deduplication.
+        </p>
+        <div class="examples"><span>Valid Sudoku</span><span>Set Matrix Zeroes</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Filtered and nested</h4>
+        <p class="when">
+          Reach for a trailing <code>if</code> when you want a <b>subset</b>, and for multiple
+          <code>for</code> clauses when you want to <b>flatten</b>. Nested clauses read
+          left-to-right in the same order you'd write the nested loops — outer first.
+        </p>
+        <div class="examples"><span>flattening a grid</span><span>collecting zero cells</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Generator expression</h4>
+        <p class="when">
+          Reach for parentheses instead of brackets when you'll consume the sequence <b>once</b> —
+          it yields lazily in O(1) space and <b>short-circuits</b>. Inside a single-argument call
+          you can drop the parens entirely: <code>any(…)</code>, <code>all(…)</code>,
+          <code>sum(…)</code>, <code>max(…)</code>, <code>"".join(…)</code>.
+        </p>
+        <div class="examples"><span>any() early-exit checks</span><span>sum() over a transform</span></div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Interactive walkthrough — a comprehension, desugared</h3>
+      <div id="viz-comprehensions"></div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Complexity</h3>
+      <div class="complexity-grid">
+        <div class="complexity-card">
+          <div class="label">Loop + <code>append</code></div>
+          <div class="value">O(n) time · O(n) space</div>
+        </div>
+        <div class="complexity-card optimized">
+          <div class="label">Comprehension / generator</div>
+          <div class="value">O(n) time* · O(n) / O(1) space</div>
+        </div>
+      </div>
+      <p class="note">
+        *Same asymptotics — the win is a smaller constant (no repeated <code>list.append</code>
+        attribute lookup and method call per item) plus, for the generator form, O(1) memory and
+        early exit.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Pythonic idiom</h3>
+      <pre><code>squares   = [x * x for x in nums if x % 2]          # list
+uniq_lens = {len(w) for w in words}                 # set — dedups for free
+index_of  = {w: i for i, w in enumerate(words)}     # dict
+
+# Generator: O(1) memory, and any() stops at the first True
+has_neg = any(x &lt; 0 for x in nums)
+total   = sum(x * x for x in nums)
+
+# Nested reads outer-to-inner, exactly like the loops it replaces
+flat = [cell for row in grid for cell in row]</code></pre>
+      <div class="idiom-callout">
+        <b>Pythonic refinement:</b> inside a single-argument call the generator's parentheses are
+        redundant — <code>any(x &lt; 0 for x in nums)</code>, not
+        <code>any([x &lt; 0 for x in nums])</code>. The bracketed version builds the whole list
+        first and throws away the short-circuit.
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Problems</h3>
+      <table class="problems">
+        <thead><tr><th>Problem</th><th>Difficulty</th><th>Where it earns its place</th><th>Links</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Valid Sudoku</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">dict comprehension over rows/cols/boxes</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/valid-sudoku/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/valid-sudoku" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Set Matrix Zeroes</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">set comprehension to collect zero rows/cols</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/set-matrix-zeroes/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/set-matrix-zeroes" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pattern-section">
+      <label><input type="checkbox" data-progress-id="need-to-know-0" /> Mark reviewed</label>
+    </div>
+  </section>
+
+  <!-- ============ PATTERN 2 ============ -->
+  <section class="pattern" id="defaultdict">
+    <div class="pattern-header">
+      <div class="eyebrow">Topic 2 of 10</div>
+      <h2><code>defaultdict</code></h2>
+      <p class="definition">
+        A dict that manufactures a value the first time you touch a missing key, so the
+        "does this key exist yet?" branch disappears from every grouping and graph-building loop
+        you write.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Variants</h3>
+
+      <div class="variant">
+        <h4><code>defaultdict(list)</code> — grouping and adjacency</h4>
+        <p class="when">
+          Reach for this whenever you're <b>bucketing items under a computed key</b> or building an
+          <b>adjacency list</b>. It is the standard opening move of essentially every graph problem.
+        </p>
+        <div class="examples"><span>Group Anagrams</span><span>Course Schedule</span></div>
+      </div>
+
+      <div class="variant">
+        <h4><code>defaultdict(int)</code> and <code>defaultdict(set)</code></h4>
+        <p class="when">
+          <code>int</code> when you need <b>counting mixed with other key math</b> (for pure
+          counting, <code>Counter</code> is better — see the next topic). <code>set</code> when each
+          key's bucket must be <b>deduplicated</b>, e.g. neighbours in a graph with repeated edges.
+        </p>
+        <div class="examples"><span>dedup adjacency</span><span>per-key tallies</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>vs <code>setdefault</code> / <code>get</code></h4>
+        <p class="when">
+          Reach for plain <code>dict</code> when a miss should <b>stay</b> a miss —
+          <code>d.get(k, 0)</code> reads a default without writing one. Use
+          <code>d.setdefault(k, []).append(v)</code> only when you can't change the dict's type;
+          it constructs a throwaway list on <em>every</em> call, not just on a miss.
+        </p>
+        <div class="examples"><span>read-only lookups</span><span>dicts you didn't create</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>The trap: reading inserts</h4>
+        <p class="when">
+          Touching a missing key <b>creates</b> it — <code>d["ghost"]</code> leaves
+          <code>{"ghost": []}</code> behind, which silently inflates <code>len(d)</code> and any
+          later iteration. Test membership with <code>if k in d</code>, never with
+          <code>if d[k]</code>.
+        </p>
+        <div class="examples"><span>counting distinct keys</span><span>iterating after a probe</span></div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Interactive walkthrough — building an adjacency list</h3>
+      <div id="viz-defaultdict"></div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Complexity</h3>
+      <div class="complexity-grid">
+        <div class="complexity-card">
+          <div class="label">Guarded <code>dict</code> / <code>setdefault</code></div>
+          <div class="value">O(1) per op · extra branch or allocation</div>
+        </div>
+        <div class="complexity-card optimized">
+          <div class="label"><code>defaultdict</code></div>
+          <div class="value">O(1) per op · factory runs only on a miss</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Pythonic idiom</h3>
+      <pre><code>from collections import defaultdict
+
+graph = defaultdict(list)
+for u, v in edges:
+    graph[u].append(v)
+    graph[v].append(u)          # no "if u not in graph" anywhere
+
+groups = defaultdict(list)
+for w in words:
+    groups[tuple(sorted(w))].append(w)   # key must be hashable → tuple, not list
+
+# A miss should stay a miss:
+count = plain_dict.get(key, 0)  # reads a default without inserting one</code></pre>
+      <div class="idiom-callout">
+        <b>Pythonic refinement:</b> the default factory is a <em>callable</em>, not a value —
+        <code>defaultdict(list)</code>, never <code>defaultdict([])</code>. That's also how you get
+        a nested structure: <code>defaultdict(lambda: defaultdict(int))</code>.
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Problems</h3>
+      <table class="problems">
+        <thead><tr><th>Problem</th><th>Difficulty</th><th>Where it earns its place</th><th>Links</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Group Anagrams</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">defaultdict(list) bucketing</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/group-anagrams/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/group-anagrams" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Course Schedule</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">defaultdict(list) adjacency</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/course-schedule/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/course-schedule" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pattern-section">
+      <label><input type="checkbox" data-progress-id="need-to-know-1" /> Mark reviewed</label>
+    </div>
+  </section>
+
+  <!-- ============ PATTERN 3 ============ -->
+  <section class="pattern" id="counter">
+    <div class="pattern-header">
+      <div class="eyebrow">Topic 3 of 10</div>
+      <h2><code>Counter</code></h2>
+      <p class="definition">
+        A dict subclass that tallies any iterable of hashables in one C-level pass — and then
+        behaves like a <b>multiset</b>, supporting subtraction, intersection and ranking.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Variants</h3>
+
+      <div class="variant">
+        <h4>Build and compare</h4>
+        <p class="when">
+          Reach for this when two sequences are equivalent iff they hold the <b>same multiset of
+          elements</b> — <code>Counter(a) == Counter(b)</code> is the whole solution, and it's
+          O(n) against sorting's O(n log n).
+        </p>
+        <div class="examples"><span>Valid Anagram</span></div>
+      </div>
+
+      <div class="variant">
+        <h4><code>most_common(k)</code></h4>
+        <p class="when">
+          Reach for this when you need the <b>top k by frequency</b>. With an argument it uses
+          <code>heapq.nlargest</code> — O(n log k). With <b>no</b> argument it sorts everything —
+          O(n log n) — so pass the k.
+        </p>
+        <div class="examples"><span>Top K Frequent Elements</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Multiset arithmetic</h4>
+        <p class="when">
+          Reach for this when the question is "can A supply B?" or "what overlaps?".
+          <code>a - b</code> drops non-positive counts, <code>a &amp; b</code> takes the per-key
+          minimum, <code>a | b</code> the maximum. Note <code>a.subtract(b)</code> mutates in place
+          and <b>keeps</b> negatives — the one form that shows you the shortfall.
+        </p>
+        <div class="examples"><span>can-we-spell-it checks</span><span>window vs target counts</span></div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Interactive walkthrough — Counter arithmetic</h3>
+      <div id="viz-counter"></div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Complexity</h3>
+      <div class="complexity-grid">
+        <div class="complexity-card">
+          <div class="label">Hand-rolled dict loop / sorting</div>
+          <div class="value">O(n) Python-level · O(n log n) to sort</div>
+        </div>
+        <div class="complexity-card optimized">
+          <div class="label"><code>Counter</code></div>
+          <div class="value">O(n) in C · <code>most_common(k)</code> O(n log k)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Pythonic idiom</h3>
+      <pre><code>from collections import Counter
+
+is_anagram = Counter(s) == Counter(t)
+
+top_k = [val for val, _ in Counter(nums).most_common(k)]   # pass k — it uses a heap
+
+# Multiset subtraction: "" iff every letter in note is covered by magazine
+can_build = not (Counter(note) - Counter(magazine))
+
+need = Counter(t)
+have = Counter(window)
+missing = need - have          # non-positive counts vanish automatically</code></pre>
+      <div class="idiom-callout">
+        <b>Pythonic refinement:</b> <code>not (Counter(a) - Counter(b))</code> reads the empty
+        Counter as falsy — one expression replacing a loop with a per-key comparison. Just remember
+        the subtraction is <em>asymmetric</em>: it only reports what <code>a</code> has in excess.
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Problems</h3>
+      <table class="problems">
+        <thead><tr><th>Problem</th><th>Difficulty</th><th>Where it earns its place</th><th>Links</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Valid Anagram</td>
+            <td><span class="tag easy">Easy</span></td>
+            <td class="variant-tag">counter equality</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/valid-anagram/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/valid-anagram" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Top K Frequent Elements</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">most_common(k)</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/top-k-frequent-elements/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/top-k-frequent-elements" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pattern-section">
+      <label><input type="checkbox" data-progress-id="need-to-know-2" /> Mark reviewed</label>
+    </div>
+  </section>
+
+  <!-- ============ PATTERN 4 ============ -->
+  <section class="pattern" id="deque">
+    <div class="pattern-header">
+      <div class="eyebrow">Topic 4 of 10</div>
+      <h2><code>deque</code></h2>
+      <p class="definition">
+        A doubly-linked list of blocks with O(1) append and pop at <b>both</b> ends — the
+        difference between a BFS that passes and one that times out.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Variants</h3>
+
+      <div class="variant">
+        <h4>BFS queue</h4>
+        <p class="when">
+          Reach for this the moment you write <b>breadth-first search</b>. <code>append</code> to
+          push, <code>popleft</code> to pop. A list would make every pop O(n), turning the whole
+          traversal quadratic.
+        </p>
+        <div class="examples"><span>Binary Tree Level Order Traversal</span><span>Rotting Oranges</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Monotonic deque</h4>
+        <p class="when">
+          Reach for this when you need the <b>max or min of a sliding window</b> in O(1) amortised:
+          keep indices in decreasing (or increasing) value order, pop from the right while the
+          incoming value beats them, and pop from the left when the front falls out of the window.
+        </p>
+        <div class="examples"><span>Sliding Window Maximum</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Fixed window and rotation</h4>
+        <p class="when">
+          Reach for <code>deque(maxlen=k)</code> when you want the last k items and older ones to
+          <b>evict themselves</b>, and for <code>rotate(k)</code> when a problem is literally a
+          circular shift.
+        </p>
+        <div class="examples"><span>last-k streams</span><span>circular buffers</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>The trap: it is not a list</h4>
+        <p class="when">
+          Indexing or slicing in the <b>middle</b> of a deque is O(n), because it has to walk the
+          blocks. Ends are O(1); the middle is not. If you need random access, you wanted a list.
+        </p>
+        <div class="examples"><span>dq[len(dq)//2]</span><span>slicing a deque</span></div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Interactive walkthrough — <code>list.pop(0)</code> vs <code>deque.popleft()</code></h3>
+      <div id="viz-deque"></div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Complexity</h3>
+      <div class="complexity-grid">
+        <div class="complexity-card">
+          <div class="label"><code>list.pop(0)</code> in a loop</div>
+          <div class="value">O(n) per pop → O(n²) total</div>
+        </div>
+        <div class="complexity-card optimized">
+          <div class="label"><code>deque.popleft()</code> in a loop</div>
+          <div class="value">O(1) per pop → O(n) total</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Pythonic idiom</h3>
+      <pre><code>from collections import deque
+
+q = deque([root])
+while q:
+    for _ in range(len(q)):        # snapshot the level size before mutating
+        node = q.popleft()
+        q.extend(child for child in (node.left, node.right) if child)
+
+# Monotonic deque — indices of candidates, largest first
+dq = deque()
+for i, n in enumerate(nums):
+    while dq and nums[dq[-1]] &lt; n:
+        dq.pop()                    # anything smaller can never be the max again
+    dq.append(i)
+    if dq[0] &lt;= i - k:
+        dq.popleft()                # front slid out of the window</code></pre>
+      <div class="idiom-callout">
+        <b>Pythonic refinement:</b> <code>for _ in range(len(q))</code> captures the level's size
+        <em>before</em> you start appending children — that single line is what turns a flat BFS
+        into a level-by-level one, with no depth bookkeeping.
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Problems</h3>
+      <table class="problems">
+        <thead><tr><th>Problem</th><th>Difficulty</th><th>Where it earns its place</th><th>Links</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Binary Tree Level Order Traversal</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">BFS queue</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/binary-tree-level-order-traversal/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/binary-tree-level-order-traversal" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Rotting Oranges</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">multi-source BFS queue</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/rotting-oranges/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/rotting-oranges" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Sliding Window Maximum</td>
+            <td><span class="tag hard">Hard</span></td>
+            <td class="variant-tag">monotonic deque</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/sliding-window-maximum/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/sliding-window-maximum" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pattern-section">
+      <label><input type="checkbox" data-progress-id="need-to-know-3" /> Mark reviewed</label>
+    </div>
+  </section>
+
+  <!-- ============ PATTERN 5 ============ -->
+  <section class="pattern" id="heapq">
+    <div class="pattern-header">
+      <div class="eyebrow">Topic 5 of 10</div>
+      <h2><code>heapq</code></h2>
+      <p class="definition">
+        A plain list maintained as a binary <b>min-heap</b>: the smallest element is always at
+        index 0, and push/pop cost O(log n) instead of the O(n log n) of re-sorting.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Variants</h3>
+
+      <div class="variant">
+        <h4>Streaming min-heap</h4>
+        <p class="when">
+          Reach for this when you repeatedly need the <b>smallest item of a changing collection</b>.
+          <code>heappush</code>/<code>heappop</code> are O(log n), peeking at <code>heap[0]</code> is
+          O(1).
+        </p>
+        <div class="examples"><span>Merge K Sorted Lists</span><span>Dijkstra's frontier</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Max-heap by negation</h4>
+        <p class="when">
+          Python has no max-heap, so reach for <b>pushing <code>-x</code></b> and negating on the
+          way out. For a bounded top-k, the opposite trick is better: keep a <b>min-heap of size
+          k</b> and pop whenever it overflows, so the smallest of the k best is always on top.
+        </p>
+        <div class="examples"><span>Kth Largest Element</span><span>Task Scheduler</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Tuple keys and tie-breakers</h4>
+        <p class="when">
+          Reach for <code>(priority, item)</code> tuples to sort by something other than the payload.
+          Add a <b>monotonic counter</b> in the middle — <code>(priority, next(counter), item)</code>
+          — whenever the payload isn't comparable, or ties will raise <code>TypeError</code> the
+          moment two priorities match.
+        </p>
+        <div class="examples"><span>Design Twitter</span><span>heaps of objects</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Bulk builders and two-heap tricks</h4>
+        <p class="when">
+          <code>heapify(lst)</code> is O(n) in place — cheaper than sorting when you only want the
+          extremes. <code>nlargest/nsmallest(k, it)</code> is O(n log k). And a <b>max-heap of the
+          low half plus a min-heap of the high half</b>, kept balanced, gives you a running median in
+          O(log n).
+        </p>
+        <div class="examples"><span>Find Median from Data Stream</span></div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Interactive walkthrough — <code>heappush</code> and the sift-up</h3>
+      <div id="viz-heapq"></div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Complexity</h3>
+      <div class="complexity-grid">
+        <div class="complexity-card">
+          <div class="label">Re-sort on every query</div>
+          <div class="value">O(n log n) per query</div>
+        </div>
+        <div class="complexity-card optimized">
+          <div class="label">Heap</div>
+          <div class="value">push/pop O(log n) · peek O(1) · heapify O(n)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Pythonic idiom</h3>
+      <pre><code>import heapq
+
+# Kth largest: a min-heap capped at size k — its root is the answer
+heap = []
+for n in nums:
+    heapq.heappush(heap, n)
+    if len(heap) &gt; k:
+        heapq.heappop(heap)         # evict the smallest; k best survive
+return heap[0]
+
+heapq.heapify(nums)                 # O(n), in place
+top3 = heapq.nlargest(3, nums)      # O(n log k)
+
+# Max-heap by negation, with a tie-breaker so payloads are never compared
+import itertools
+counter = itertools.count()
+heapq.heappush(heap, (-priority, next(counter), payload))</code></pre>
+      <div class="idiom-callout">
+        <b>Pythonic refinement:</b> <code>heappushpop</code> (push then pop) and
+        <code>heapreplace</code> (pop then push) do the two-step in one sift, which is the tighter
+        way to write the capped-heap loop above.
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Problems</h3>
+      <table class="problems">
+        <thead><tr><th>Problem</th><th>Difficulty</th><th>Where it earns its place</th><th>Links</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Kth Largest Element in an Array</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">size-k min-heap</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/kth-largest-element-in-an-array/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/kth-largest-element-in-an-array" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Task Scheduler</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">max-heap by negation</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/task-scheduler/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/task-scheduler" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Merge K Sorted Lists</td>
+            <td><span class="tag hard">Hard</span></td>
+            <td class="variant-tag">tuple keys with a tie-breaker</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/merge-k-sorted-lists/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/merge-k-sorted-lists" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Find Median from Data Stream</td>
+            <td><span class="tag hard">Hard</span></td>
+            <td class="variant-tag">two balanced heaps</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/find-median-from-data-stream/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/find-median-from-data-stream" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pattern-section">
+      <label><input type="checkbox" data-progress-id="need-to-know-4" /> Mark reviewed</label>
+    </div>
+  </section>
+
+  <!-- ============ PATTERN 6 ============ -->
+  <section class="pattern" id="bisect">
+    <div class="pattern-header">
+      <div class="eyebrow">Topic 6 of 10</div>
+      <h2><code>bisect</code></h2>
+      <p class="definition">
+        Binary search over a sorted sequence that returns an <b>insertion point</b> rather than a
+        hit-or-miss — which is strictly more information, and the reason you rarely need to
+        hand-write the loop.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Variants</h3>
+
+      <div class="variant">
+        <h4><code>bisect_left</code> — lower bound</h4>
+        <p class="when">
+          Reach for this when you want <b>the leftmost slot</b> where a value belongs. It doubles as
+          "how many elements are strictly smaller than x", and <code>arr[i] == x</code> turns it
+          into a membership test.
+        </p>
+        <div class="examples"><span>Binary Search</span><span>rank / count-smaller queries</span></div>
+      </div>
+
+      <div class="variant">
+        <h4><code>bisect_right</code> — upper bound</h4>
+        <p class="when">
+          Reach for this when you want the slot <b>just past the last equal element</b>. The pair is
+          what makes duplicates tractable: <code>bisect_right(a, x) - bisect_left(a, x)</code> is
+          exactly how many times x occurs, and <code>bisect_right(a, x) - 1</code> is the last entry
+          <b>≤ x</b> — the standard move for timestamp lookups.
+        </p>
+        <div class="examples"><span>Time Based Key-Value Store</span></div>
+      </div>
+
+      <div class="variant">
+        <h4><code>insort</code> — search and insert</h4>
+        <p class="when">
+          Reach for this to keep a list sorted as it grows. Be honest about the cost: the search is
+          O(log n) but the insert still memmoves, so it's <b>O(n) overall</b>. Fine for a few
+          thousand items; past that you want <code>SortedList</code>.
+        </p>
+        <div class="examples"><span>Longest Increasing Subsequence</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Binary search on the answer</h4>
+        <p class="when">
+          The generalisation worth remembering: when the array you'd search doesn't exist, but the
+          answer space is <b>monotonic</b> ("if speed s works, every faster speed works"), binary
+          search the <em>value range</em> and use a feasibility check as the comparison.
+        </p>
+        <div class="examples"><span>Koko Eating Bananas</span><span>capacity/threshold problems</span></div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Interactive walkthrough — <code>bisect_left</code> with duplicates</h3>
+      <div id="viz-bisect"></div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Complexity</h3>
+      <div class="complexity-grid">
+        <div class="complexity-card">
+          <div class="label">Linear scan</div>
+          <div class="value">O(n) per lookup</div>
+        </div>
+        <div class="complexity-card optimized">
+          <div class="label"><code>bisect</code></div>
+          <div class="value">O(log n) search · <code>insort</code> O(n) with the shift</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Pythonic idiom</h3>
+      <pre><code>from bisect import bisect_left, bisect_right, insort
+
+i = bisect_left(arr, x)
+found = i &lt; len(arr) and arr[i] == x        # membership, from the same call
+
+occurrences = bisect_right(arr, x) - bisect_left(arr, x)
+last_at_or_before = bisect_right(times, t) - 1   # the timestamp idiom
+
+insort(arr, x)                               # keeps arr sorted, O(n) overall
+
+# Patience sorting: LIS length in O(n log n)
+tails = []
+for n in nums:
+    i = bisect_left(tails, n)
+    if i == len(tails):
+        tails.append(n)
+    else:
+        tails[i] = n
+return len(tails)</code></pre>
+      <div class="idiom-callout">
+        <b>Pythonic refinement:</b> <code>bisect_left</code> already tells you where <code>x</code>
+        <em>would</em> go, so the membership test is one extra comparison — no separate search, and
+        no off-by-one loop of your own to get wrong.
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Problems</h3>
+      <table class="problems">
+        <thead><tr><th>Problem</th><th>Difficulty</th><th>Where it earns its place</th><th>Links</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Binary Search</td>
+            <td><span class="tag easy">Easy</span></td>
+            <td class="variant-tag">bisect_left as a membership test</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/binary-search/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/binary-search" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Time Based Key-Value Store</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">bisect_right − 1 for "latest ≤ t"</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/time-based-key-value-store/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/time-based-key-value-store" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Longest Increasing Subsequence</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">patience sorting with bisect_left</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/longest-increasing-subsequence/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/longest-increasing-subsequence" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pattern-section">
+      <label><input type="checkbox" data-progress-id="need-to-know-5" /> Mark reviewed</label>
+    </div>
+  </section>
+
+  <!-- ============ PATTERN 7 ============ -->
+  <section class="pattern" id="records">
+    <div class="pattern-header">
+      <div class="eyebrow">Topic 7 of 10</div>
+      <h2>Tuples, <code>namedtuple</code> &amp; Records</h2>
+      <p class="definition">
+        Give tuple fields names without giving up any tuple behaviour — still hashable, still
+        unpackable, still compared field-by-field, still a fraction of a dict's memory.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Variants</h3>
+
+      <div class="variant">
+        <h4>The plain tuple as a composite key</h4>
+        <p class="when">
+          The workhorse, and the one you use every single problem: <code>(r, c)</code> in a
+          <code>visited</code> set, <code>(dist, node)</code> in a heap,
+          <code>tuple(sorted(word))</code> as a dict key. Lists are <b>unhashable</b> — the moment a
+          key needs to be a sequence, it needs to be a tuple.
+        </p>
+        <div class="examples"><span>Group Anagrams</span><span>grid visited sets</span></div>
+      </div>
+
+      <div class="variant">
+        <h4><code>namedtuple</code> — a named, immutable record</h4>
+        <p class="when">
+          Reach for this when <code>p[0]</code> and <code>p[1]</code> have stopped being readable but
+          you still want tuple semantics. It's hashable, so it works as a dict key or set member, and
+          it's <b>tuple-sized</b>: 56 bytes against 232 for the equivalent dict on CPython 3.9.
+          <code>_replace()</code> returns a modified copy, <code>_asdict()</code> converts out.
+        </p>
+        <div class="examples"><span>Design Twitter</span><span>heap entries with fields</span></div>
+      </div>
+
+      <div class="variant">
+        <h4><code>@dataclass</code> — a mutable record</h4>
+        <p class="when">
+          Reach for this in <b>design problems</b> where nodes carry state you need to mutate:
+          <code>frozen=True</code> makes it hashable, <code>order=True</code> generates the
+          comparisons, <code>slots=True</code> (3.10+) drops the per-instance dict.
+        </p>
+        <div class="examples"><span>LRU Cache</span><span>linked-list / trie nodes</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Lexicographic comparison</h4>
+        <p class="when">
+          Tuples compare <b>field by field, left to right</b>, stopping at the first difference.
+          That single rule is why <code>sorted(intervals)</code> sorts by start-then-end for free,
+          and why a tuple key gives you multi-level sorting with no comparator.
+        </p>
+        <div class="examples"><span>Merge Intervals</span><span>heap priorities</span></div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Interactive walkthrough — how two records are compared</h3>
+      <div id="viz-records"></div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Complexity</h3>
+      <div class="complexity-grid">
+        <div class="complexity-card">
+          <div class="label">One <code>dict</code> per record</div>
+          <div class="value">O(1) access · 232 bytes each</div>
+        </div>
+        <div class="complexity-card optimized">
+          <div class="label"><code>namedtuple</code></div>
+          <div class="value">O(1) access · 56 bytes each</div>
+        </div>
+      </div>
+      <p class="note">
+        Measured with <code>sys.getsizeof</code> on CPython 3.9 for a two-field record. Attribute
+        access is the same O(1) either way — the win is memory and the free hashing/ordering.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Pythonic idiom</h3>
+      <pre><code>from collections import namedtuple
+from dataclasses import dataclass
+
+Task = namedtuple("Task", "priority name")
+t = Task(2, "ship")
+p, n = t                        # unpacks like a tuple
+t2 = t._replace(priority=1)     # copies; the original is immutable
+seen = {t}                      # hashable — works in sets and as a dict key
+
+sorted(tasks)                   # priority, then name — no key= needed
+
+@dataclass
+class Node:
+    val: int
+    next: "Node | None" = None  # mutable record for design problems
+
+visited = {(r, c) for r, c in cells}   # tuple key: lists are unhashable</code></pre>
+      <div class="idiom-callout">
+        <b>Pythonic refinement:</b> <code>namedtuple("Task", "priority name")</code> takes a
+        single space-separated string, not a list — and because the result <em>is</em> a tuple, it
+        drops straight into a heap, a set, or <code>sorted()</code> with no adapter code.
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Problems</h3>
+      <table class="problems">
+        <thead><tr><th>Problem</th><th>Difficulty</th><th>Where it earns its place</th><th>Links</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Merge Intervals</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">lexicographic tuple ordering</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/merge-intervals/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/merge-intervals" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>LRU Cache</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">mutable node records</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/lru-cache/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/lru-cache" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Design Twitter</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">tuple entries in a heap</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/design-twitter/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/design-twitter" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pattern-section">
+      <label><input type="checkbox" data-progress-id="need-to-know-6" /> Mark reviewed</label>
+    </div>
+  </section>
+
+  <!-- ============ PATTERN 8 ============ -->
+  <section class="pattern" id="sort-key">
+    <div class="pattern-header">
+      <div class="eyebrow">Topic 8 of 10</div>
+      <h2>Sorting with <code>key=</code></h2>
+      <p class="definition">
+        <code>sorted()</code> calls your key function <b>once per element</b>, sorts the cached
+        results, and throws them away — decorate-sort-undecorate, built into the language.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Variants</h3>
+
+      <div class="variant">
+        <h4>Tuple key for multi-level sorting</h4>
+        <p class="when">
+          Reach for this whenever you'd otherwise write a comparator. The tuple's lexicographic
+          ordering <b>is</b> the tie-break chain: <code>key=lambda w: (len(w), w)</code> means
+          shortest first, alphabetical within a length.
+        </p>
+        <div class="examples"><span>Merge Intervals</span><span>Non-overlapping Intervals</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Mixed directions</h4>
+        <p class="when">
+          <code>reverse=True</code> flips <b>everything</b>, which is usually not what you want.
+          For "highest score first, then name A–Z", <b>negate the numeric field</b> instead:
+          <code>key=lambda p: (-p.score, p.name)</code>.
+        </p>
+        <div class="examples"><span>leaderboard-style ordering</span></div>
+      </div>
+
+      <div class="variant">
+        <h4><code>itemgetter</code> / <code>attrgetter</code></h4>
+        <p class="when">
+          Reach for <code>operator.itemgetter(1, 0)</code> over an equivalent lambda when the key is
+          pure field access — it runs in C, so it's measurably faster on large inputs and arguably
+          reads better.
+        </p>
+        <div class="examples"><span>sorting rows by column</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Stability, and <code>cmp_to_key</code> as the escape hatch</h4>
+        <p class="when">
+          Timsort is <b>stable</b>, so when directions clash and you can't negate (e.g. sorting
+          strings descending then numbers ascending), sort by the <b>secondary key first</b>, then
+          the primary. Only when the ordering is genuinely <b>pairwise</b> — "does a+b beat b+a?" —
+          fall back to <code>functools.cmp_to_key</code>.
+        </p>
+        <div class="examples"><span>Car Fleet</span><span>Largest Number</span></div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Interactive walkthrough — decorate, sort, undecorate</h3>
+      <div id="viz-sort-key"></div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Complexity</h3>
+      <div class="complexity-grid">
+        <div class="complexity-card">
+          <div class="label">Comparator (<code>cmp_to_key</code>)</div>
+          <div class="value">O(n log n) with ~n log n Python-level calls</div>
+        </div>
+        <div class="complexity-card optimized">
+          <div class="label"><code>key=</code></div>
+          <div class="value">O(n log n) with exactly n key calls</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Pythonic idiom</h3>
+      <pre><code>from operator import itemgetter
+from functools import cmp_to_key
+
+intervals.sort(key=itemgetter(0))                 # by start
+words.sort(key=lambda w: (len(w), w))             # length, then alphabetical
+people.sort(key=lambda p: (-p.score, p.name))     # score desc, name asc
+
+# Stable two-pass when the directions clash and you can't negate
+rows.sort(key=itemgetter(1))                      # secondary first
+rows.sort(key=itemgetter(0), reverse=True)        # then primary
+
+# Genuinely pairwise ordering — the escape hatch
+nums.sort(key=cmp_to_key(lambda a, b: (b + a &gt; a + b) - (b + a &lt; a + b)))</code></pre>
+      <div class="idiom-callout">
+        <b>Pythonic refinement:</b> <code>list.sort()</code> sorts in place and returns
+        <code>None</code>; <code>sorted()</code> returns a new list. Writing
+        <code>x = lst.sort()</code> is the classic way to silently end up holding
+        <code>None</code>.
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Problems</h3>
+      <table class="problems">
+        <thead><tr><th>Problem</th><th>Difficulty</th><th>Where it earns its place</th><th>Links</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Merge Intervals</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">sort by start, then sweep</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/merge-intervals/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/merge-intervals" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Non-overlapping Intervals</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">sort by end for the greedy choice</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/non-overlapping-intervals/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/non-overlapping-intervals" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Car Fleet</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">sort by position descending, pair with zip</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/car-fleet/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/car-fleet" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pattern-section">
+      <label><input type="checkbox" data-progress-id="need-to-know-7" /> Mark reviewed</label>
+    </div>
+  </section>
+
+  <!-- ============ PATTERN 9 ============ -->
+  <section class="pattern" id="itertools">
+    <div class="pattern-header">
+      <div class="eyebrow">Topic 9 of 10</div>
+      <h2><code>itertools</code> &amp; the Iteration Toolkit</h2>
+      <p class="definition">
+        The loop scaffolding you keep rewriting — indices, pairing, transposing, running totals,
+        combinatorics — already implemented lazily in C, and mostly one import away.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Variants</h3>
+
+      <div class="variant">
+        <h4>The builtins you should never hand-roll</h4>
+        <p class="when">
+          <code>enumerate(it, start=1)</code> instead of a manual counter, <code>zip</code> instead
+          of indexing two lists in parallel, <code>reversed(a)</code> instead of
+          <code>range(len(a)-1, -1, -1)</code>. Reach for <code>zip</code> especially for
+          <b>adjacent pairs</b>: <code>zip(a, a[1:])</code>.
+        </p>
+        <div class="examples"><span>Car Fleet</span><span>pairwise differences</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Grid tricks with <code>zip(*…)</code></h4>
+        <p class="when">
+          <code>zip(*grid)</code> <b>transposes</b>, and <code>zip(*grid[::-1])</code> is a
+          <b>90° clockwise rotation</b> — the entire body of Rotate Image if you're allowed a copy.
+          Reach for it any time you need to think in columns instead of rows.
+        </p>
+        <div class="examples"><span>Rotate Image</span><span>column-wise scans</span></div>
+      </div>
+
+      <div class="variant">
+        <h4><code>accumulate</code> — prefix sums for free</h4>
+        <p class="when">
+          Reach for this instead of the three-line running-total loop. <code>operator.mul</code>
+          gives running products (prefix/suffix products), and <code>initial=0</code> prepends the
+          identity that most prefix-sum indexing wants.
+        </p>
+        <div class="examples"><span>Product of Array Except Self</span><span>range-sum setups</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Combinatorics: <code>combinations</code>, <code>permutations</code>, <code>product</code></h4>
+        <p class="when">
+          Reach for these to write the <b>brute-force baseline</b> in one line before optimising —
+          and for <code>product((-1, 0, 1), repeat=2)</code> to enumerate grid neighbours without a
+          hardcoded direction list.
+        </p>
+        <div class="examples"><span>Subsets</span><span>grid neighbour loops</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>The trap: <code>groupby</code> needs sorted input</h4>
+        <p class="when">
+          <code>groupby</code> groups <b>consecutive runs</b>, not equal values — on
+          <code>"aabba"</code> it yields <b>three</b> groups, with 'a' appearing twice. Sort first,
+          or you want a <code>defaultdict</code> instead. (Grouping runs <em>is</em> the right tool
+          for run-length encoding.)
+        </p>
+        <div class="examples"><span>run-length encoding</span><span>String Compression</span></div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Interactive walkthrough — <code>accumulate</code></h3>
+      <div id="viz-itertools"></div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Complexity</h3>
+      <div class="complexity-grid">
+        <div class="complexity-card">
+          <div class="label">Hand-rolled loop with an intermediate list</div>
+          <div class="value">O(n) time · O(n) space</div>
+        </div>
+        <div class="complexity-card optimized">
+          <div class="label">Lazy iterator</div>
+          <div class="value">O(n) time · O(1) space until you materialise it</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Pythonic idiom</h3>
+      <pre><code>from itertools import accumulate, combinations, permutations, product, chain, pairwise
+import operator
+
+prefix  = list(accumulate(nums, initial=0))         # [0, n0, n0+n1, …]
+suffix  = list(accumulate(reversed(nums), operator.mul))
+
+for i, (a, b) in enumerate(zip(nums, nums[1:])):    # adjacent pairs, no index math
+    ...
+for a, b in pairwise(nums):                         # same thing, Python 3.10+
+    ...
+
+rotated = [list(row) for row in zip(*matrix[::-1])] # 90° clockwise
+columns = list(zip(*matrix))                        # transpose
+
+for dr, dc in product((-1, 0, 1), repeat=2):        # 8 neighbours + (0, 0)
+    if (dr, dc) != (0, 0):
+        ...
+
+flat = list(chain.from_iterable(grid))              # flatten, lazily</code></pre>
+      <div class="idiom-callout">
+        <b>Pythonic refinement:</b> <code>zip</code> stops at the shortest input, which is exactly
+        what makes <code>zip(a, a[1:])</code> the clean adjacent-pair idiom — no length-1 guard, no
+        off-by-one.
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Problems</h3>
+      <table class="problems">
+        <thead><tr><th>Problem</th><th>Difficulty</th><th>Where it earns its place</th><th>Links</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Rotate Image</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">zip(*m[::-1])</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/rotate-image/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/rotate-image" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Product of Array Except Self</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">accumulate with operator.mul</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/product-of-array-except-self/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/product-of-array-except-self" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Subsets</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">combinations as the brute-force baseline</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/subsets/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/subsets" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pattern-section">
+      <label><input type="checkbox" data-progress-id="need-to-know-8" /> Mark reviewed</label>
+    </div>
+  </section>
+
+  <!-- ============ PATTERN 10 ============ -->
+  <section class="pattern" id="gotchas">
+    <div class="pattern-header">
+      <div class="eyebrow">Topic 10 of 10</div>
+      <h2>Gotchas &amp; Micro-idioms</h2>
+      <p class="definition">
+        The semantics that don't raise an error — they just quietly return the wrong answer, or turn
+        a linear solution quadratic while you're looking somewhere else.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Variants</h3>
+
+      <div class="variant">
+        <h4>Aliasing: <code>[[0] * n] * m</code></h4>
+        <p class="when">
+          <code>*</code> copies the <b>reference</b>, so every row is the same list and writing one
+          cell writes them all. Build grids with <code>[[0] * n for _ in range(m)]</code>. Same
+          family: a <b>mutable default argument</b> (<code>def f(acc=[])</code>) is created once and
+          shared across every call.
+        </p>
+        <div class="examples"><span>Unique Paths</span><span>any DP table</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Integer division floors toward −∞</h4>
+        <p class="when">
+          <code>-7 // 2</code> is <b>−4</b>, not −3, and <code>-7 % 3</code> is <b>2</b> — Python's
+          modulo takes the divisor's sign. When you want truncation use <code>int(a / b)</code>;
+          when you want both quotient and remainder use <code>divmod</code>. This bites in binary
+          search on negative ranges and in digit-extraction loops.
+        </p>
+        <div class="examples"><span>Reverse Integer</span><span>midpoints over negative ranges</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Hidden O(n) operations</h4>
+        <p class="when">
+          Strings are <b>immutable</b>, so <code>s += c</code> in a loop is O(n²) — build a list and
+          <code>"".join</code> it. <code>list.pop(0)</code> and <code>list.insert(0, x)</code> are
+          O(n). <code>x in some_list</code> is O(n), while <code>x in some_set</code> is O(1) —
+          the single most common accidental quadratic.
+        </p>
+        <div class="examples"><span>Encode and Decode Strings</span><span>any "seen" check</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Recursion depth and memoization</h4>
+        <p class="when">
+          CPython's recursion limit is <b>1000</b>, so deep DFS on a 10⁵-node path blows the stack —
+          go iterative with an explicit stack, or raise the limit. And
+          <code>@cache</code>/<code>@lru_cache(None)</code> memoizes on the argument tuple, so
+          arguments must be <b>hashable</b>: pass tuples and indices, never lists.
+        </p>
+        <div class="examples"><span>Word Search</span><span>top-down DP</span></div>
+      </div>
+
+      <div class="variant">
+        <h4>Micro-idioms worth having in muscle memory</h4>
+        <p class="when">
+          <code>0 &lt;= r &lt; m</code> chained comparison for bounds checks ·
+          <code>float("inf")</code> as a sentinel · <code>ord(c) - ord("a")</code> for a–z indexing ·
+          <code>divmod(i, cols)</code> to turn a flat index into (row, col) ·
+          <code>a, b = b, a + b</code> to advance two values at once · empty containers are
+          <b>falsy</b>, so <code>while stack</code> beats <code>while len(stack) &gt; 0</code>.
+        </p>
+        <div class="examples"><span>grid bounds checks</span><span>flat-index tricks</span></div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Interactive walkthrough — the aliasing bug, reproduced</h3>
+      <div id="viz-gotchas"></div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Complexity</h3>
+      <div class="complexity-grid">
+        <div class="complexity-card">
+          <div class="label"><code>s += c</code> in a loop · <code>x in list</code></div>
+          <div class="value">O(n²) overall</div>
+        </div>
+        <div class="complexity-card optimized">
+          <div class="label"><code>"".join(parts)</code> · <code>x in set</code></div>
+          <div class="value">O(n) overall</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Pythonic idiom</h3>
+      <pre><code>grid = [[0] * n for _ in range(m)]     # NOT [[0] * n] * m
+
+q, r = divmod(idx, cols)               # flat index → (row, col)
+if 0 &lt;= r &lt; m and 0 &lt;= c &lt; n:          # chained bounds check
+    ...
+
+best = float("inf")                    # or math.inf
+i = ord(ch) - ord("a")                 # 0..25
+
+parts = []
+for w in words:
+    parts.append(f"{len(w)}#{w}")
+encoded = "".join(parts)               # O(n), unlike s += in a loop
+
+from functools import cache
+@cache                                 # args must be hashable — tuples, not lists
+def dp(i, j): ...
+
+import sys
+sys.setrecursionlimit(10 ** 6)         # or rewrite the DFS iteratively</code></pre>
+      <div class="idiom-callout">
+        <b>Pythonic refinement:</b> <code>a, b = b, a + b</code> evaluates the entire right side
+        <em>before</em> assigning, which is why the swap-and-advance idiom needs no temporary —
+        and why <code>l, r = l + 1, r - 1</code> is safe for two-pointer loops.
+      </div>
+    </div>
+
+    <div class="pattern-section">
+      <h3>Problems</h3>
+      <table class="problems">
+        <thead><tr><th>Problem</th><th>Difficulty</th><th>Where it bites</th><th>Links</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Unique Paths</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">DP grid initialisation (aliasing)</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/unique-paths/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/unique-paths" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Word Search</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">recursion depth, mutate-and-restore</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/word-search/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/word-search" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+          <tr>
+            <td>Set Matrix Zeroes</td>
+            <td><span class="tag medium">Medium</span></td>
+            <td class="variant-tag">in-place mutation while iterating</td>
+            <td class="links-cell">
+              <a href="https://leetcode.com/problems/set-matrix-zeroes/" target="_blank" rel="noopener">LeetCode</a>
+              <a href="https://neetcode.io/solutions/set-matrix-zeroes" target="_blank" rel="noopener">NeetCode</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pattern-section">
+      <label><input type="checkbox" data-progress-id="need-to-know-9" /> Mark reviewed</label>
+    </div>
+  </section>
+
+  <!-- ============ MODULE CHEAT SHEET ============ -->
+  <section class="pattern" id="cheat-sheet">
+    <div class="pattern-header">
+      <div class="eyebrow">Appendix</div>
+      <h2>Standard-library cheat sheet</h2>
+      <p class="definition">
+        The modules worth importing in an interview, and the specific calls that earn the import.
+        Version notes are marked where a name is newer than Python 3.8.
+      </p>
+    </div>
+
+    <div class="pattern-section">
+      <table class="problems">
+        <thead><tr><th>Module</th><th>Reach for it when</th><th>Calls worth memorising</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><code>collections</code></td>
+            <td>grouping, counting, queues, records</td>
+            <td class="mono">defaultdict · Counter · deque · namedtuple · OrderedDict</td>
+          </tr>
+          <tr>
+            <td><code>heapq</code></td>
+            <td>you need the smallest/largest of a changing set</td>
+            <td class="mono">heappush · heappop · heapify · heappushpop · nlargest · nsmallest</td>
+          </tr>
+          <tr>
+            <td><code>bisect</code></td>
+            <td>the data is sorted and you need a position</td>
+            <td class="mono">bisect_left · bisect_right · insort · key= (3.10+)</td>
+          </tr>
+          <tr>
+            <td><code>itertools</code></td>
+            <td>you're about to hand-roll loop scaffolding</td>
+            <td class="mono">accumulate · chain.from_iterable · combinations · permutations · product · groupby · islice · pairwise (3.10+)</td>
+          </tr>
+          <tr>
+            <td><code>functools</code></td>
+            <td>memoizing, or you truly need a comparator</td>
+            <td class="mono">cache (3.9+) · lru_cache(None) · cmp_to_key · reduce</td>
+          </tr>
+          <tr>
+            <td><code>math</code></td>
+            <td>integer maths that must not go through floats</td>
+            <td class="mono">inf · isqrt · gcd · lcm (3.9+) · comb · perm · ceil · floor</td>
+          </tr>
+          <tr>
+            <td><code>operator</code></td>
+            <td>a key function is pure field access or arithmetic</td>
+            <td class="mono">itemgetter · attrgetter · mul · add</td>
+          </tr>
+          <tr>
+            <td><code>string</code></td>
+            <td>you'd otherwise type out the alphabet</td>
+            <td class="mono">ascii_lowercase · ascii_uppercase · digits · punctuation</td>
+          </tr>
+          <tr>
+            <td><code>array</code></td>
+            <td>millions of same-type numbers and memory is tight</td>
+            <td class="mono">array("i", …) — compact C-typed storage, list-like API</td>
+          </tr>
+          <tr>
+            <td><code>sortedcontainers</code></td>
+            <td>you need a sorted structure with O(log n) insert</td>
+            <td class="mono">SortedList · SortedDict · SortedSet — third-party, but pre-installed on LeetCode</td>
+          </tr>
+          <tr>
+            <td><code>sys</code></td>
+            <td>deep recursion, or measuring an object</td>
+            <td class="mono">setrecursionlimit · maxsize · getsizeof</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">Need to Know — 10 Python fluency topics · next in the roadmap: Two Pointers.</footer>
+
+<script src="../js/common.js"></script>
+<script src="../js/categories/need-to-know.js"></script>
+</body>
+</html>
